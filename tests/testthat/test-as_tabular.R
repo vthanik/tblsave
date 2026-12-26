@@ -1,5 +1,4 @@
 test_that("text of a table is never run or read as markup", {
-  skip_without_gt()
   bad <- "{stop('ran')} **b** <b>x</b>"
   data <- stats::setNames(data.frame(bad, bad, bad), c("g", "s", bad))
   tab <- gt::gt(data, rowname_col = "s", groupname_col = "g") |>
@@ -25,7 +24,6 @@ test_that("text of a table is never run or read as markup", {
 })
 
 test_that("tables of the other packages go through gt", {
-  skip_without_gt()
   skip_if_not_installed("gtsummary", "2.7.0")
   tab <- gtsummary::tbl_summary(
     gtsummary::trial[c("trt", "age")],
@@ -56,7 +54,6 @@ test_that("an old or missing package is named", {
 })
 
 test_that("page settings of the session are used and named, styles are not", {
-  skip_without_gt()
   old <- tabular::set_preset(
     paper_size = "a4",
     font_family = "Courier New",
@@ -75,7 +72,6 @@ test_that("page settings of the session are used and named, styles are not", {
 })
 
 test_that("pages can be changed before saving", {
-  skip_without_gt()
   spec <- as_tabular(gt::gt(utils::head(mtcars))) |>
     tabular::paginate(panels = 2)
   expect_identical(tabular::as_grid(spec)@metadata$total_panels, 2L)

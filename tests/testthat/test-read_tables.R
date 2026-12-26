@@ -150,7 +150,6 @@ test_that("figures are skipped and counted", {
 # Tables that other packages write --------------------------------------
 
 test_that("merged cells and marks from gt come back", {
-  skip_without_gt()
   tab <- gt::gt(data.frame(a = c("x", "y"), b = c("1", "2"))) |>
     gt::tab_header("Title") |>
     gt::tab_footnote("Why", gt::cells_body(b, 1))

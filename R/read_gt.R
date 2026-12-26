@@ -5,18 +5,17 @@
 
 #' @export
 .to_tabular.gt_group <- function(x, call) {
-  .need("gt", "1.4.0", call)
   lapply(seq_len(nrow(x$gt_tbls)), \(k) .to_tabular(gt::grp_pull(x, k), call))
 }
 
 #' @export
 .to_tabular.gt_tbl <- function(x, call) {
-  .need("gt", "1.4.0", call)
   option <- .gt_options(x)
   if (isTRUE(option("ihtml_active"))) {
     .lose("dropped", "the interactive features of `opt_interactive()`")
     x <- gt::tab_options(x, ihtml.active = FALSE)
   }
+  x <- .gt_rows(x)
   html <- as.character(gt::as_raw_html(x, inline_css = TRUE))
   table <- xml2::xml_find_first(.parse_html(html), "//table")
   has <- function(class) {
@@ -33,16 +32,59 @@
     has("gt_group_heading_row")
   )
 
+  # gt writes these lines in its RTF files only.
+  before <- x[["_heading"]]$preheader
+  if (length(before) > 0L) {
+    args$styles[nrow(args$styles) + 1L, "align"] <- "left"
+    args$titles$text <- c(as.list(as.character(before)), args$titles$text)
+    args$titles$style <- c(
+      rep(nrow(args$styles), length(before)),
+      args$titles$style
+    )
+  }
+
+  .gt_place(option)
   page <- .gt_page(option)
   inside <- diff(c(page$left, page$width - page$right))
   args$page <- page$settings
   .finish(args, table, option("table_width"), inside)
 }
 
+# `gt::gt_split()` (gt 1.4.0) cuts the data but keeps the row numbers of the
+# whole table, so all its tables but the first print NA. Each row goes back to
+# its number here, which formats and styles use too.
+.gt_rows <- function(x) {
+  at <- x[["_stub_df"]]$rownum_i
+  data <- x[["_data"]]
+  if (length(at) == nrow(data) && any(at > nrow(data))) {
+    x[["_data"]] <- data[match(seq_len(max(at)), at), , drop = FALSE]
+  }
+  x
+}
+
 # A function that looks up one option.
 .gt_options <- function(x) {
   options <- x[["_options"]]
   \(name) options$value[[match(name, options$parameter)]]
+}
+
+# tabular prints every table in the middle of the page.
+.gt_place <- function(option) {
+  margin <- c(option("table_margin_left"), option("table_margin_right"))
+  auto <- margin == "auto"
+  if (all(auto)) {
+    return(invisible())
+  }
+  zero <- !auto & vapply(margin, \(m) .css_length(m) %in% 0, NA)
+  if (identical(unname(zero), !auto)) {
+    # A side without a margin holds the table; both sides hold it at the left.
+    .side(if (zero[[1L]]) "left" else "right")
+  } else {
+    .lose(
+      "approximated",
+      "the margin beside the table, saved in the middle of the page"
+    )
+  }
 }
 
 # Page options that differ from gt's own defaults; the rest is left to the
@@ -80,6 +122,11 @@
         " inches, saved on standard paper"
       )
     )
+  }
+  for (band in c("header", "footer")) {
+    if (inch(paste0("page_", band, "_height")) != 0.5) {
+      .lose("dropped", paste0("the height of the page ", band))
+    }
   }
   if (isTRUE(option("page_numbering"))) {
     settings$pagehead <- list(right = "Page {page} of {npages}")

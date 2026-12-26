@@ -4,7 +4,6 @@
 
 test_that("gt has no style that tblsave does not know", {
   skip_on_cran()
-  skip_without_gt()
   tab <- gt::gt(data.frame(a = 1))
   expect_snapshot({
     cat(names(formals(gt::cell_text)), fill = 78)

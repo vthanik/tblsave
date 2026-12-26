@@ -52,7 +52,3 @@ docx_cell <- function(cells, text) {
   testthat::expect_identical(nrow(found), 1L, label = paste("cells with", text))
   found
 }
-
-skip_without_gt <- function() {
-  testthat::skip_if_not_installed("gt", "1.4.0")
-}

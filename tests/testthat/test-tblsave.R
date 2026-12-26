@@ -1,7 +1,6 @@
 one <- function() tabular::tabular(data.frame(a = "1"))
 
 test_that("each format is written and the path comes back", {
-  skip_without_gt()
   tab <- gt::gt(data.frame(a = "1"))
   first <- c(.rtf = "{\\rtf", .docx = "PK", .pdf = "%PDF")
   for (ext in names(first)) {
@@ -16,7 +15,6 @@ test_that("each format is written and the path comes back", {
 })
 
 test_that("strict writes no file when something would be lost", {
-  skip_without_gt()
   tab <- gt::gt(data.frame(a = "1")) |> gt::tab_caption("C")
   file <- withr::local_tempfile(fileext = ".rtf")
   expect_error(
@@ -29,7 +27,6 @@ test_that("strict writes no file when something would be lost", {
 })
 
 test_that("a list becomes one file, with gt groups in place", {
-  skip_without_gt()
   tab <- \(x) gt::gt(data.frame(a = x))
   cells <- docx_cells(list(
     one(),
@@ -43,7 +40,6 @@ test_that("a list becomes one file, with gt groups in place", {
 })
 
 test_that("a figure in a list passes", {
-  skip_without_gt()
   file <- withr::local_tempfile(fileext = ".rtf")
   figure <- tabular::figure(\() graphics::plot.new())
   suppressMessages(tblsave(list(figure, one()), file))

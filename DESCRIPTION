@@ -20,13 +20,13 @@ Depends:
     R (>= 4.3.0)
 Imports:
     cli,
+    gt (>= 1.4.0),
     rlang,
     tabular (>= 0.3.2.9000),
     xml2
 Suggests:
     flextable (>= 0.10.5),
     formatters (>= 0.5.13),
-    gt (>= 1.4.0),
     gtsummary (>= 2.7.0),
     huxtable (>= 6.0.2),
     officer (>= 0.7.9),

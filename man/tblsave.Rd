@@ -43,28 +43,24 @@ See \code{\link[tabular:check_setup]{tabular::check_setup()}}.
 # ---- Example 1: A gt table with a red cell, saved for Word ----
 #
 # gt's own RTF writer drops the colour and the underline; here both stay.
-if (rlang::is_installed("gt", version = "1.4.0")) {
-  demo <- tabular::cdisc_saf_demo[1:4, ]
-  demography <- demo |>
-    gt::gt(rowname_col = "stat_label", groupname_col = "variable") |>
-    gt::tab_header("Table 14.1.1", "Demographics, Safety Population") |>
-    gt::tab_spanner("Active", c("drug_50", "drug_100")) |>
-    gt::tab_style(
-      gt::cell_text(color = "red", decorate = "underline"),
-      gt::cells_body("drug_100", rows = 2)
-    )
-  file <- tempfile(fileext = ".rtf")
-  tblsave(demography, file)
-}
+demo <- tabular::cdisc_saf_demo[1:4, ]
+demography <- demo |>
+  gt::gt(rowname_col = "stat_label", groupname_col = "variable") |>
+  gt::tab_header("Table 14.1.1", "Demographics, Safety Population") |>
+  gt::tab_spanner("Active", c("drug_50", "drug_100")) |>
+  gt::tab_style(
+    gt::cell_text(color = "red", decorate = "underline"),
+    gt::cells_body("drug_100", rows = 2)
+  )
+file <- tempfile(fileext = ".rtf")
+tblsave(demography, file)
 
 # ---- Example 2: Two tables in one landscape file ----
 #
 # Each table starts on a new page, and page numbers run through the file.
-if (rlang::is_installed("gt", version = "1.4.0")) {
-  counts <- gt::gt(tabular::cdisc_saf_n)
-  file <- tempfile(fileext = ".docx")
-  tblsave(list(demography, counts), file, orientation = "landscape")
-}
+counts <- gt::gt(tabular::cdisc_saf_n)
+file <- tempfile(fileext = ".docx")
+tblsave(list(demography, counts), file, orientation = "landscape")
 
 }
 \seealso{

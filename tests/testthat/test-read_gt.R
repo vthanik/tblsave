@@ -8,7 +8,6 @@ base <- function() {
 }
 
 test_that("every style gt holds for a cell reaches that cell", {
-  skip_without_gt()
   look <- function(...) gt::cell_text(...)
   tab <- gt::gt(base()[-1], rowname_col = "s") |>
     gt::tab_header("Head", "Sub") |>
@@ -70,7 +69,6 @@ test_that("every style gt holds for a cell reaches that cell", {
 })
 
 test_that("hidden rows stay hidden and groups keep their styles", {
-  skip_without_gt()
   tab <- gt::gt(base(), rowname_col = "s", groupname_col = "g") |>
     gt::rows_hide(2) |>
     gt::tab_style(gt::cell_fill("#112233"), gt::cells_row_groups("B")) |>
@@ -82,7 +80,6 @@ test_that("hidden rows stay hidden and groups keep their styles", {
 })
 
 test_that("summary rows and stripes are kept", {
-  skip_without_gt()
   tab <- gt::gt(base()[c("s", "x")], rowname_col = "s") |>
     gt::grand_summary_rows(columns = x, fns = list(All ~ sum(.))) |>
     gt::tab_style(gt::cell_fill("#ABCDEF"), gt::cells_grand_summary()) |>
@@ -94,7 +91,6 @@ test_that("summary rows and stripes are kept", {
 })
 
 test_that("gt page options are used where they differ from its defaults", {
-  skip_without_gt()
   tab <- gt::gt(base())
   expect_length(.gt_page(.gt_options(tab))$settings, 0L)
   tab <- gt::tab_options(
@@ -119,7 +115,6 @@ test_that("gt page options are used where they differ from its defaults", {
 })
 
 test_that("column widths and a full-width table are kept", {
-  skip_without_gt()
   widths <- \(tab) {
     vapply(as_tabular(tab)@cols, \(col) as.numeric(col@width), 1)
   }
@@ -133,8 +128,31 @@ test_that("column widths and a full-width table are kept", {
   expect_identical(as_tabular(full)@preset@width_mode, "window")
 })
 
+test_that("a table width without column widths is kept", {
+  total <- \(tab) {
+    sum(vapply(as_tabular(tab)@cols, \(col) as.numeric(col@width), 1))
+  }
+  tab <- gt::gt(base()[c("s", "x")])
+  px <- gt::tab_options(tab, table.width = gt::px(384))
+  expect_equal(total(px), 4, tolerance = 0.01)
+  pct <- gt::tab_options(tab, table.width = gt::pct(50))
+  expect_equal(total(pct), 3.25, tolerance = 0.01)
+})
+
+test_that("the place of the table and its page bands are named", {
+  tab <- gt::gt(base())
+  lost <- \(...) {
+    .collect(.to_tabular(gt::tab_options(tab, ...), NULL))$losses$what
+  }
+  expect_length(lost(table.align = "center"), 0L)
+  expect_match(lost(table.align = "right"), "right of the page")
+  expect_match(lost(table.margin.left = "0px"), "left of the page")
+  expect_match(lost(table.margin.left = "20px"), "margin")
+  expect_match(lost(page.header.height = "1in"), "height of the page header")
+  expect_match(lost(page.footer.height = "1in"), "height of the page footer")
+})
+
 test_that("an interactive table is saved as a plain one, and said", {
-  skip_without_gt()
   tab <- gt::opt_interactive(gt::gt(base()))
   expect_warning(
     spec <- as_tabular(tab),
@@ -145,20 +163,17 @@ test_that("an interactive table is saved as a plain one, and said", {
 })
 
 test_that("a gt group gives each of its tables", {
-  skip_without_gt()
   group <- gt::gt_group(gt::gt(base()), gt::gt(base()[1:2, ]))
   specs <- as_tabular(group)
   expect_identical(vapply(specs, \(s) nrow(s@data), 1L), 3:2)
 })
 
 test_that("a space between two marks is kept", {
-  skip_without_gt()
   tab <- gt::gt(data.frame(a = "x^2^ **b** *c*")) |> gt::fmt_markdown()
   expect_true("x2 b c" %in% docx_cells(tab)$text)
 })
 
 test_that("a table without rows keeps its title, header and notes", {
-  skip_without_gt()
   none <- gt::gt(base()[0, c("s", "x")]) |>
     gt::tab_header("Head") |>
     gt::tab_source_note("Src")
@@ -172,4 +187,31 @@ test_that("a table without rows keeps its title, header and notes", {
     # gt puts this cell outside any row of its page.
     expect_true(docx_cell(cells, "Table has no data")$italic)
   }
+})
+
+test_that("lines above the title are saved, which gt has in RTF only", {
+  tab <- gt::gt(data.frame(a = 1)) |>
+    gt::tab_header("Title", "Subtitle", preheader = c("Table 1", "Safety"))
+  text <- docx_cells(tab)$text
+  expect_identical(
+    intersect(text, c("Table 1", "Safety", "Title", "Subtitle")),
+    c("Table 1", "Safety", "Title", "Subtitle")
+  )
+})
+
+test_that("each table of gt_split() has its own rows", {
+  tab <- gt::gt(data.frame(k = letters[1:5], x = 1:5 + 0.123)) |>
+    gt::fmt_number(x, decimals = 1) |>
+    gt::tab_style(gt::cell_text(color = "#FF0001"), gt::cells_body(x, 4))
+  body <- lapply(
+    as_tabular(gt::gt_split(tab, row_every_n = 2)),
+    \(s) trimws(paste(s@data[[1L]], s@data[[2L]]))
+  )
+  expect_identical(
+    body,
+    list(c("a 1.1", "b 2.1"), c("c 3.1", "d 4.1"), "e 5.1")
+  )
+  second <- docx_cells(gt::grp_pull(gt::gt_split(tab, row_every_n = 2), 2))
+  expect_identical(docx_cell(second, "4.1")$color, "FF0001")
+  expect_false(docx_cell(second, "3.1")$color %in% "FF0001")
 })

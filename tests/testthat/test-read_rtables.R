@@ -149,3 +149,165 @@ test_that("a listing is saved with its key columns and spanners", {
   parts <- rlistings::split_into_pages_by_var(listing, "id")
   expect_true(all(c("id: 01", "id: 02") %in% docx_cells(parts)$text))
 })
+
+# Six rows of data in two groups, printed on a page for each group.
+paged <- function(..., data = NULL) {
+  data <- data %||%
+    data.frame(
+      G = factor(rep(c("a", "b"), each = 3)),
+      H = factor(rep(c("p", "q", "p"), 2)),
+      v = 1:6
+    )
+  layout <- Reduce(\(l, step) step(l), list(...), rtables::basic_table())
+  rtables::build_table(layout, data)
+}
+by_page <- function(var, ...) {
+  \(l) rtables::split_rows_by(l, var, page_by = TRUE, ...)
+}
+# The text of each row, page by page.
+page_rows <- function(tab) {
+  specs <- as_tabular(tab)
+  if (tabular::is_tabular_spec(specs)) {
+    specs <- list(specs)
+  }
+  lapply(specs, \(s) trimws(do.call(paste, unname(as.list(s@data)))))
+}
+
+test_that("a split after a split with pages is saved once and in full", {
+  skip_without_rtables()
+  tab <- paged(
+    by_page("G"),
+    \(l) rtables::analyze(l, "v", sum),
+    \(l) rtables::split_rows_by(l, "H", nested = FALSE),
+    \(l) rtables::analyze(l, "v", max)
+  )
+  expect_identical(
+    page_rows(tab),
+    list("sum 6", "sum 15", c("p", "max 6", "q", "max 5"))
+  )
+})
+
+test_that("summary rows above a split with pages are saved", {
+  skip_without_rtables()
+  sum_up <- \(l) rtables::summarize_row_groups(l)
+  tab <- paged(
+    sum_up,
+    by_page("G"),
+    sum_up,
+    by_page("H"),
+    \(l) rtables::analyze(l, "v", sum)
+  )
+  out <- page_rows(tab)
+  expect_identical(out[1:3], list("6 (100.0%)", "a 3 (50.0%)", "sum 4"))
+  expect_length(out, 7L)
+  specs <- as_tabular(tab)
+  expect_identical(specs[[3L]]@titles, c("G: a", "H: p"))
+  expect_identical(specs[[7L]]@titles, c("G: b", "H: q"))
+})
+
+test_that("a split with pages in another adds no page with only a label", {
+  skip_without_rtables()
+  tab <- paged(by_page("G"), by_page("H"), \(l) rtables::analyze(l, "v", sum))
+  expect_identical(
+    page_rows(tab),
+    list("sum 4", "sum 2", "sum 10", "sum 5")
+  )
+})
+
+test_that("a group without rows keeps its label", {
+  skip_without_rtables()
+  data <- data.frame(G = factor(c("a", "b"), c("a", "b", "c")), v = 1:2)
+  tab <- paged(by_page("G"), \(l) rtables::analyze(l, "v", mean), data = data)
+  out <- page_rows(rtables::trim_rows(tab))
+  expect_identical(out, list("mean 1", "mean 2", "c"))
+})
+
+test_that("a note on a page label is saved, and only on its page", {
+  skip_without_rtables()
+  tab <- paged(by_page("G"), \(l) rtables::analyze(l, "v", sum))
+  rtables::fnotes_at_path(tab, rowpath = c("G", "a")) <- "note"
+  rtables::fnotes_at_path(tab, c("G", "b", "v", "sum"), NULL) <- "other"
+  specs <- as_tabular(tab)
+  expect_identical(page_rows(tab)[[1L]], c("a {1}", "sum 6"))
+  expect_identical(specs[[1L]]@footnotes, "{1} - note")
+  expect_identical(specs[[2L]]@footnotes, "{2} - other")
+})
+
+test_that("a note that two pages share is on both", {
+  skip_without_rtables()
+  tab <- paged(by_page("G"), \(l) {
+    rtables::analyze(l, "v", \(x) {
+      rtables::in_rows(n = sum(x), .row_footnotes = list(n = "both"))
+    })
+  })
+  notes <- vapply(as_tabular(tab), \(s) s@footnotes, "")
+  expect_identical(notes, rep("{1} - both", 2L))
+})
+
+test_that("a space below the header is kept on every page", {
+  skip_without_rtables()
+  tab <- paged(by_page("G"), \(l) rtables::analyze(l, "v", sum))
+  rtables::header_section_div(tab) <- " "
+  space <- vapply(
+    as_tabular(tab),
+    \(s) {
+      nodes <- attr(s@imported$header, "nodes")
+      any(vapply(nodes, \(n) identical(n@padding_bottom, 10), NA))
+    },
+    NA
+  )
+  expect_identical(space, c(TRUE, TRUE))
+})
+
+test_that("notes with symbols are in the order that rtables prints", {
+  skip_without_rtables()
+  tab <- paged(\(l) {
+    rtables::analyze(l, "v", \(x) rtables::in_rows(a = 1, b = 2, c = 3))
+  })
+  note <- rtables::RefFootnote
+  rtables::fnotes_at_path(tab, c("v", "a")) <- note("first", symbol = "b")
+  rtables::fnotes_at_path(tab, c("v", "b")) <- note("second", symbol = "a")
+  rtables::fnotes_at_path(tab, c("v", "c")) <- note("third")
+  printed <- strsplit(formatters::toString(tab), "\n")[[1L]]
+  expect_identical(
+    as_tabular(tab)@footnotes,
+    grep("^\\{.*\\} - ", printed, value = TRUE)
+  )
+})
+
+test_that("blank lines inside titles and footers are kept", {
+  skip_without_rtables()
+  tab <- paged(\(l) rtables::analyze(l, "v", mean))
+  formatters::main_title(tab) <- "T"
+  formatters::subtitles(tab) <- c("s1", "", "s3")
+  formatters::main_footer(tab) <- c("f1", "", "f3")
+  spec <- as_tabular(tab)
+  expect_identical(spec@titles, c("T", "s1", "", "s3"))
+  expect_identical(spec@footnotes, c("f1", "", "f3"))
+})
+
+test_that("layout settings that cannot be kept are named", {
+  skip_without_rtables()
+  tab <- paged(\(l) rtables::analyze(l, "v", mean))
+  inset <- tab
+  formatters::table_inset(inset) <- 3L
+  expect_warning(as_tabular(inset), "inset", class = "tblsave_warning_loss")
+  star <- tab
+  rtables::horizontal_sep(star) <- "*"
+  expect_warning(as_tabular(star), "`\\*`", class = "tblsave_warning_loss")
+  double <- tab
+  rtables::header_section_div(double) <- "="
+  expect_warning(
+    as_tabular(double),
+    "second line",
+    class = "tblsave_warning_loss"
+  )
+  expect_no_warning(as_tabular(tab))
+})
+
+test_that("a listing with one column is saved", {
+  skip_without_rtables()
+  skip_if_not_installed("rlistings", "0.2.13")
+  one <- rlistings::as_listing(data.frame(k = c("a", "b")), key_cols = "k")
+  expect_true(all(c("k", "a", "b") %in% docx_cells(one)$text))
+})

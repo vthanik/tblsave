@@ -257,9 +257,9 @@
     "",
     USE.NAMES = FALSE
   )
+  inside <- inside %||% .inside(spec)
+  whole <- .css_length(width, inside * 72)
   if (!all(is.na(cols))) {
-    inside <- inside %||% .inside(spec)
-    whole <- .css_length(width, inside * 72)
     if (is.na(whole)) {
       whole <- inside * 72
     }
@@ -269,6 +269,12 @@
       0,
       USE.NAMES = FALSE
     )
+    spec <- do.call(tabular::new_tabular, args)
+  } else if (!is.na(whole) && !identical(width, "100%")) {
+    # The columns share the width as their contents do.
+    cols <- tabular::as_grid(spec)@metadata$cols
+    own <- vapply(cols, \(col) as.numeric(col@width), 0, USE.NAMES = FALSE)
+    args$width <- own * whole / 72 / sum(own)
     spec <- do.call(tabular::new_tabular, args)
   }
   if (identical(width, "100%")) {

@@ -39,15 +39,13 @@
 #' #
 #' # The first column repeats on both pages, and the fill of the title row is
 #' # kept.
-#' if (rlang::is_installed("gt", version = "1.4.0")) {
-#'   demo <- tabular::cdisc_saf_demo[1:4, ]
-#'   demo |>
-#'     gt::gt(rowname_col = "stat_label", groupname_col = "variable") |>
-#'     gt::tab_header("Table 14.1.1 Demographics") |>
-#'     gt::tab_style(gt::cell_fill("#EEF3F8"), gt::cells_title()) |>
-#'     as_tabular() |>
-#'     tabular::paginate(panels = 2)
-#' }
+#' demo <- tabular::cdisc_saf_demo[1:4, ]
+#' demo |>
+#'   gt::gt(rowname_col = "stat_label", groupname_col = "variable") |>
+#'   gt::tab_header("Table 14.1.1 Demographics") |>
+#'   gt::tab_style(gt::cell_fill("#EEF3F8"), gt::cells_title()) |>
+#'   as_tabular() |>
+#'   tabular::paginate(panels = 2)
 #'
 #' @seealso [`tblsave()`] to read and save in one step.
 #'

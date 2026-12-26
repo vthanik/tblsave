@@ -15,19 +15,101 @@
 #' @export
 .to_tabular.VTableTree <- function(x, call) {
   .need("rtables", "0.6.17", call)
-  pages <- formatters::do_forced_paginate(x)
-  if (length(pages) == 0L) {
-    # A table of summary rows alone comes back empty.
-    pages <- list(x)
+  # The print form indents with spaces; the levels are only in the row frame.
+  form <- formatters::matrix_form(x, expand_newlines = FALSE)
+  rows <- formatters::make_row_df(x)
+  pages <- .row_pages(x)
+  # The label of a page is one of its titles. Its row stays only when it holds
+  # a note or is all there is of the group.
+  page <- ifelse(pages$label & rows$nrowrefs == 0L, NA, pages$page)
+  page <- match(page, unique(page[!is.na(page)]))
+  if (length(page) == 0L || !any(pages$paged)) {
+    return(.read_print_form(form, rows))
   }
-  out <- lapply(pages, \(page) {
-    # The print form indents with spaces; the levels are only in the row frame.
+  lapply(seq_len(max(page, na.rm = TRUE)), \(k) {
+    at <- which(page == k)
     .read_print_form(
-      formatters::matrix_form(page, expand_newlines = FALSE),
-      formatters::make_row_df(page)
+      .page_form(form, at, pages$titles[[at[[1L]]]]),
+      .page_rows(rows, at)
     )
   })
-  if (length(out) == 1L) out[[1L]] else unname(out)
+}
+
+# The page of each printed row, its page titles, and whether it is the label of
+# a page. `formatters::do_forced_paginate()` does this too, but it loses summary
+# rows, empty groups and what follows a split with pages (rtables 0.6.17).
+.row_pages <- function(x) {
+  page <- integer()
+  titles <- list()
+  is_label <- logical()
+  last <- 0L
+  walk <- function(node, titles_in, own, starts = FALSE) {
+    add <- function(n, label = FALSE) {
+      page <<- c(page, rep(own, n))
+      titles <<- c(titles, rep(list(titles_in), n))
+      is_label <<- c(is_label, rep(label, n))
+    }
+    if (inherits(node, "TableRow")) {
+      return(add(1L))
+    }
+    if (node@labelrow@visible) {
+      add(1L, label = starts && nrow(node) > 1L)
+    }
+    if (inherits(node, "TableTree")) {
+      add(nrow(rtables::content_table(node)))
+    }
+    # Only a split has this slot, and it is NA for a split without pages.
+    prefix <- if (inherits(node, "TableTree")) node@page_title_prefix else NA
+    for (child in rtables::tree_children(node)) {
+      if (is.na(prefix)) {
+        walk(child, titles_in, own)
+      } else {
+        last <<- last + 1L
+        title <- paste0(prefix, ": ", formatters::obj_label(child))
+        walk(child, c(titles_in, title), last, starts = TRUE)
+      }
+    }
+  }
+  walk(x, formatters::page_titles(x), 0L)
+  # Rows of one parent before and after a page of its own are two pages.
+  run <- rle(page)
+  list(
+    page = rep(seq_along(run$lengths), run$lengths),
+    titles = titles,
+    label = is_label,
+    paged = page > 0L
+  )
+}
+
+# The print form with only the header and the body rows `at`.
+.page_form <- function(form, at, titles) {
+  head <- attr(form, "nrow_header")
+  keep <- c(seq_len(head), head + at)
+  for (part in c("strings", "spans", "aligns", "display")) {
+    form[[part]] <- form[[part]][keep, , drop = FALSE]
+  }
+  # A note on the header is on every page.
+  noted <- form$ref_fnote_df
+  if (NROW(noted) > 0L) {
+    here <- is.na(noted$row) | noted$row < 1L | noted$row %in% at
+    printed <- paste0("{", noted$symbol, "} - ", noted$msg)
+    form$ref_footnotes <- unique(printed[here])
+  }
+  form$page_titles <- titles
+  form
+}
+
+.page_rows <- function(rows, at) {
+  rows <- rows[at, , drop = FALSE]
+  rows$indent <- rows$indent - min(rows$indent)
+  rows
+}
+
+# Numbers first, then symbols, as `toString()` prints them.
+.sort_notes <- function(notes) {
+  mark <- sub("^\\{(.*?)\\}.*$", "\\1", notes, perl = TRUE)
+  number <- suppressWarnings(as.numeric(mark))
+  notes[order(is.na(number), number, mark)]
 }
 
 #' @export
@@ -47,7 +129,8 @@
 
   # Cells that share a span print as one: the first shows, the rest do not.
   shown <- form$display
-  first <- t(apply(shown, 1L, cumsum)) + nc * (row(shown) - 1L)
+  before <- apply(shown, 1L, cumsum)
+  first <- matrix(before, ncol = nc, byrow = TRUE) + nc * (row(shown) - 1L)
   merge <- ifelse(form$spans > 1L, first, NA)
 
   # The divider below a row; the one after the last row is not printed.
@@ -59,6 +142,23 @@
   odd <- setdiff(c(divider, above), c(NA, " ", "-", "\u2014", "_", "="))
   for (mark in odd) {
     .lose("approximated", paste0("a divider of `", mark, "`, saved as a line"))
+  }
+  ruler <- setdiff(form$horizontal_sep, c("-", "\u2014", "_", "="))
+  for (mark in ruler) {
+    .lose(
+      "approximated",
+      paste0(
+        "the lines of `",
+        mark,
+        "` around the header, saved as solid lines"
+      )
+    )
+  }
+  if (!is.na(above) && above != " ") {
+    .lose("approximated", "a second line below the header, saved as one line")
+  }
+  if (form$table_inset > 0L) {
+    .lose("dropped", "the inset of the table from the left margin")
   }
 
   styles <- .style_book()
@@ -107,11 +207,17 @@
   }
 
   lines <- function(...) {
-    text <- c(...)
-    text[nzchar(text)]
+    # Blank lines between others stay; a part that is only blank is not there.
+    unlist(lapply(list(...), \(part) if (any(nzchar(part))) part))
   }
-  titles <- lines(form$main_title, form$subtitles, form$page_titles)
-  groups <- list(form$ref_footnotes, form$main_footer, form$prov_footer)
+  titles <- as.character(
+    lines(form$main_title, form$subtitles, form$page_titles)
+  )
+  groups <- list(
+    .sort_notes(as.character(form$ref_footnotes)),
+    form$main_footer,
+    form$prov_footer
+  )
   groups <- Filter(length, lapply(groups, lines))
   # A small gap sets the kinds of notes apart.
   opens <- unlist(lapply(groups, \(g) seq_along(g) == 1L))

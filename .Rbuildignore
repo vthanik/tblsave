@@ -5,3 +5,7 @@
 ^\.DS_Store$
 ^LICENSE\.md$
 ^tools$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes$

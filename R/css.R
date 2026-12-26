@@ -103,6 +103,9 @@
     pc = 12,
     rem = 12,
     em = base,
+    # The height of an x and the width of a 0, about half the font size.
+    ex = base / 2,
+    ch = base / 2,
     `%` = base / 100
   )
   if (is.na(number)) {

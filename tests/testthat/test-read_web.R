@@ -226,6 +226,12 @@ test_that("a table1 table is saved with its default and its named styles", {
   expect_true(docx_cell(cells, "age")$bold)
   expect_identical(docx_cell(cells, "Mean (SD)")$align, "left")
   expect_identical(docx_cell(cells, "Mean (SD)")$size, 10)
+  # table1 indents the statistics with padding measured in ex.
+  rtf <- withr::local_tempfile(fileext = ".rtf")
+  tblsave(tab, rtf)
+  lines <- paste(readLines(rtf, warn = FALSE), collapse = " ")
+  # 2.5ex of 10 pt is 12.5 pt, 250 twips.
+  expect_match(lines, "\\\\clpad[lt]250\\b")
   zebra <- table1::table1(~ age | arm, data, topclass = "Rtable1-zebra Rtable1")
   expect_identical(docx_cell(docx_cells(zebra), "age")$fill, "EEEEEE")
 })

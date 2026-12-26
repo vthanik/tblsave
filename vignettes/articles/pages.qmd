@@ -1,0 +1,80 @@
+---
+title: "Several tables, and changing the page"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+source("_pages.R")
+```
+
+```{r}
+library(gt)
+library(tblsave)
+
+subjects <- data.frame(
+  arm = c("Placebo", "Drug 50", "Drug 100"),
+  randomised = c(86, 96, 72),
+  completed = c(58, 25, 27)
+)
+```
+
+## Several tables in one file
+
+Give a list. Each table starts on a new page, and the tables can come from
+different packages.
+
+```{r}
+first <- gt(subjects) |>
+  tab_header("Table 1", "Made with gt")
+second <- flextable::flextable(subjects) |>
+  flextable::set_caption("Table 2: made with flextable") |>
+  flextable::autofit()
+```
+
+```{r, eval = FALSE}
+tblsave(list(first, second), "tables.docx", orientation = "landscape")
+```
+
+```{r several, echo = FALSE, fig.alt = "Two pages: a gt table and a flextable"}
+show_saved(list(first, second), pages = 1:2, orientation = "landscape")
+```
+
+## Page header, footer and paper
+
+`as_tabular()` turns the table into a table of the
+[tabular](https://vthanik.github.io/tabular/) package, which writes the pages.
+Its `preset()`, `paginate()` and `footnote()` then change the page, not the
+table.
+
+```{r}
+paged <- as_tabular(first) |>
+  tabular::preset(
+    orientation = "landscape",
+    pagehead = list(
+      left = "Protocol: ABC-123",
+      right = "Page {page} of {npages}"
+    ),
+    pagefoot = list(left = "Program: t_ds.R")
+  )
+```
+
+```{r, eval = FALSE}
+tabular::emit(paged, "table-1.rtf")
+```
+
+```{r paged-page, echo = FALSE, fig.alt = "The page with a header and a footer"}
+show_saved(paged)
+```
+
+## A table that is too wide
+
+`paginate(panels = 2)` puts the columns on two pages and repeats the first one.
+
+```{r}
+wide <- as_tabular(gt(subjects, rowname_col = "arm")) |>
+  tabular::paginate(panels = 2)
+```
+
+```{r wide-page, echo = FALSE, fig.alt = "Two pages with the arms and one column of numbers each"}
+show_saved(wide, pages = 1:2)
+```

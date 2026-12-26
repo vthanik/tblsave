@@ -1,0 +1,76 @@
+url: https://vthanik.github.io/tblsave/
+
+development:
+  mode: auto
+
+authors:
+  Vignesh Thanikachalam:
+    href: https://github.com/vthanik
+
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#3b82f6"
+    base_font: { google: "DM Sans" }
+    heading_font: { google: "DM Sans" }
+    code_font: { google: "DM Mono" }
+    border-radius: 0
+    btn-border-radius: 3px
+    grid-gutter-width: 3rem
+    pkgdown-nav-height: 78px
+
+code:
+  width: 71
+
+navbar:
+  type: light
+  bg: none
+  structure:
+    left: [reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Examples
+      menu:
+      - text: Tables made with
+      - text: "gt, gtsummary and tfrmt"
+        href: articles/gt.html
+      - text: "rtables and rlistings"
+        href: articles/rtables.html
+      - text: "flextable and huxtable"
+        href: articles/flextable.html
+      - text: "kable, tinytable and others"
+        href: articles/kable.html
+      - text: Files
+      - text: "Several tables, and changing the page"
+        href: articles/pages.html
+      - text: "Reading a file back"
+        href: articles/read-back.html
+
+home:
+  title: Save tables of other R packages as RTF, DOCX and PDF
+  description: >
+    Save a gt, rtables, flextable, huxtable, kable or tinytable table as an
+    RTF, DOCX or PDF file that keeps its look, and read files back.
+
+reference:
+- title: Save a table
+  contents:
+  - tblsave
+  - as_tabular
+- title: Read a file back
+  contents:
+  - read_tables
+
+articles:
+- title: Tables made with
+  navbar: ~
+  contents:
+  - articles/gt
+  - articles/rtables
+  - articles/flextable
+  - articles/kable
+- title: Files
+  contents:
+  - articles/pages
+  - articles/read-back

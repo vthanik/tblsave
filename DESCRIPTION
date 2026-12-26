@@ -13,7 +13,8 @@ Description: Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and
     file back into data frames, to check them against the data. The pages are
     written by 'tabular', without 'Microsoft Office' or 'Java'.
 License: MIT + file LICENSE
-URL: https://github.com/vthanik/tblsave
+URL: https://vthanik.github.io/tblsave/,
+    https://github.com/vthanik/tblsave
 BugReports: https://github.com/vthanik/tblsave/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -52,5 +53,6 @@ Suggests:
     xtable (>= 1.8-8)
 Remotes:
     vthanik/tabular
+Config/Needs/website: pkgdown, quarto, pdftools, png
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

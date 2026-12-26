@@ -10,6 +10,7 @@ Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and keeps its look: col
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://vthanik.github.io/tblsave/}
   \item \url{https://github.com/vthanik/tblsave}
   \item Report bugs at \url{https://github.com/vthanik/tblsave/issues}
 }

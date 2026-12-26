@@ -32,6 +32,8 @@ test_that("lengths come out in points", {
   expect_identical(.css_length("1in"), 72)
   expect_identical(.css_length("50%", 10), 5)
   expect_identical(.css_length("2em", 10), 20)
+  expect_identical(.css_length("2ex", 10), 10)
+  expect_identical(.css_length("2ch", 10), 10)
   expect_identical(.css_length("0"), 0)
   expect_identical(.css_length("4"), NA_real_)
   expect_identical(.css_length("calc(1px + 2px)"), NA_real_)

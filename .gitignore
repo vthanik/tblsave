@@ -1,0 +1,6 @@
+.local/
+.DS_Store
+*.Rproj
+.Rproj.user/
+.Rhistory
+tests/testthat/_problems/

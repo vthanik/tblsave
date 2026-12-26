@@ -1,0 +1,175 @@
+base <- function() {
+  data.frame(
+    g = c("A", "A", "B"),
+    s = c("r1", "r2", "r3"),
+    x = c(1.5, 22.25, -3),
+    y = c("p", "q", "r")
+  )
+}
+
+test_that("every style gt holds for a cell reaches that cell", {
+  skip_without_gt()
+  look <- function(...) gt::cell_text(...)
+  tab <- gt::gt(base()[-1], rowname_col = "s") |>
+    gt::tab_header("Head", "Sub") |>
+    gt::tab_spanner("Span", c(x, y)) |>
+    gt::tab_source_note("Src") |>
+    gt::tab_style(
+      list(
+        look(
+          color = "red",
+          weight = "bold",
+          style = "italic",
+          decorate = "underline",
+          size = gt::px(20),
+          font = "Courier New",
+          align = "right"
+        ),
+        gt::cell_fill("yellow"),
+        gt::cell_borders("all", "blue", weight = gt::px(2))
+      ),
+      gt::cells_body(y, 2)
+    ) |>
+    gt::tab_style(look(color = "green"), gt::cells_stub(1)) |>
+    gt::tab_style(look(color = "navy"), gt::cells_column_labels(x)) |>
+    gt::tab_style(look(color = "purple"), gt::cells_column_spanners()) |>
+    gt::tab_style(look(color = "maroon"), gt::cells_title("title")) |>
+    gt::tab_style(look(color = "teal"), gt::cells_title("subtitle")) |>
+    gt::tab_style(look(decorate = "line-through"), gt::cells_source_notes())
+  cells <- docx_cells(tab)
+
+  # What gt itself has on record, against what is in the file.
+  held <- tab[["_styles"]]
+  text <- c(
+    data = "q",
+    stub = "r1",
+    columns_columns = "x",
+    columns_groups = "Span",
+    title = "Head",
+    subtitle = "Sub",
+    source_notes = "Src"
+  )
+  expect_setequal(held$locname, names(text))
+  for (k in seq_len(nrow(held))) {
+    want <- held$styles[[k]]$cell_text
+    cell <- docx_cell(cells, text[[held$locname[[k]]]])
+    if (!is.null(want$color)) {
+      hex <- sprintf("%06X", sum(grDevices::col2rgb(want$color) * 256^(2:0)))
+      expect_identical(cell$color, hex, label = held$locname[[k]])
+    }
+  }
+  q <- docx_cell(cells, "q")
+  expect_true(q$bold && q$italic && q$underline)
+  expect_identical(
+    c(q$size, q$font, q$align, q$fill),
+    c("15", "Courier New", "right", "FFFF00")
+  )
+  expect_identical(c(q$top, q$right, q$bottom, q$left), rep("0000FF", 4))
+  expect_true(docx_cell(cells, "Src")$strike)
+  expect_false(docx_cell(cells, "r1")$bold)
+})
+
+test_that("hidden rows stay hidden and groups keep their styles", {
+  skip_without_gt()
+  tab <- gt::gt(base(), rowname_col = "s", groupname_col = "g") |>
+    gt::rows_hide(2) |>
+    gt::tab_style(gt::cell_fill("#112233"), gt::cells_row_groups("B")) |>
+    gt::tab_style(gt::cell_text(color = "#445566"), gt::cells_body(y, 3))
+  cells <- docx_cells(tab)
+  expect_false("r2" %in% cells$text)
+  expect_identical(docx_cell(cells, "B")$fill, "112233")
+  expect_identical(docx_cell(cells, "r")$color, "445566")
+})
+
+test_that("summary rows and stripes are kept", {
+  skip_without_gt()
+  tab <- gt::gt(base()[c("s", "x")], rowname_col = "s") |>
+    gt::grand_summary_rows(columns = x, fns = list(All ~ sum(.))) |>
+    gt::tab_style(gt::cell_fill("#ABCDEF"), gt::cells_grand_summary()) |>
+    gt::opt_row_striping() |>
+    gt::tab_options(row.striping.background_color = "#EEEEEE")
+  cells <- docx_cells(tab)
+  expect_identical(docx_cell(cells, "20.75")$fill, "ABCDEF")
+  expect_identical(docx_cell(cells, "22.25")$fill, "EEEEEE")
+})
+
+test_that("gt page options are used where they differ from its defaults", {
+  skip_without_gt()
+  tab <- gt::gt(base())
+  expect_length(.gt_page(.gt_options(tab))$settings, 0L)
+  tab <- gt::tab_options(
+    tab,
+    page.orientation = "landscape",
+    page.numbering = TRUE,
+    page.margin.left = "0.5in",
+    page.width = "8.27in",
+    page.height = "11.69in"
+  )
+  page <- .gt_page(.gt_options(tab))
+  expect_identical(page$settings$orientation, "landscape")
+  expect_identical(page$settings$paper_size, "a4")
+  expect_equal(page$settings$margins, c(1, 1, 1, 0.5))
+  expect_named(page$settings$pagehead, "right")
+  expect_equal(page$width, 11.69)
+  odd <- gt::tab_options(tab, page.width = "5in")
+  expect_match(
+    .collect(.gt_page(.gt_options(odd)))$losses$what,
+    "standard paper"
+  )
+})
+
+test_that("column widths and a full-width table are kept", {
+  skip_without_gt()
+  widths <- \(tab) {
+    vapply(as_tabular(tab)@cols, \(col) as.numeric(col@width), 1)
+  }
+  tab <- gt::gt(base()[c("s", "x")])
+  got <- widths(gt::cols_width(tab, s ~ gt::px(192), x ~ gt::px(96)))
+  expect_equal(unname(got), c(2, 1))
+  half <- gt::cols_width(tab, s ~ gt::pct(25), x ~ gt::pct(75)) |>
+    gt::tab_options(table.width = gt::px(384))
+  expect_equal(unname(widths(half)), c(1, 3))
+  full <- gt::tab_options(tab, table.width = gt::pct(100))
+  expect_identical(as_tabular(full)@preset@width_mode, "window")
+})
+
+test_that("an interactive table is saved as a plain one, and said", {
+  skip_without_gt()
+  tab <- gt::opt_interactive(gt::gt(base()))
+  expect_warning(
+    spec <- as_tabular(tab),
+    "interactive",
+    class = "tblsave_warning_loss"
+  )
+  expect_identical(nrow(spec@data), 3L)
+})
+
+test_that("a gt group gives each of its tables", {
+  skip_without_gt()
+  group <- gt::gt_group(gt::gt(base()), gt::gt(base()[1:2, ]))
+  specs <- as_tabular(group)
+  expect_identical(vapply(specs, \(s) nrow(s@data), 1L), 3:2)
+})
+
+test_that("a space between two marks is kept", {
+  skip_without_gt()
+  tab <- gt::gt(data.frame(a = "x^2^ **b** *c*")) |> gt::fmt_markdown()
+  expect_true("x2 b c" %in% docx_cells(tab)$text)
+})
+
+test_that("a table without rows keeps its title, header and notes", {
+  skip_without_gt()
+  none <- gt::gt(base()[0, c("s", "x")]) |>
+    gt::tab_header("Head") |>
+    gt::tab_source_note("Src")
+  all_hidden <- gt::gt(base()[c("s", "x")]) |>
+    gt::rows_hide(gt::everything()) |>
+    gt::tab_header("Head") |>
+    gt::tab_source_note("Src")
+  for (tab in list(none, all_hidden)) {
+    cells <- docx_cells(tab)
+    expect_true(all(c("Head", "s", "x", "Src") %in% cells$text))
+    # gt puts this cell outside any row of its page.
+    expect_true(docx_cell(cells, "Table has no data")$italic)
+  }
+})

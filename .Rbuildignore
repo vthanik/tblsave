@@ -1,0 +1,6 @@
+^\.local$
+^\.github$
+^README\.qmd$
+^CLAUDE\.md$
+^\.DS_Store$
+^LICENSE\.md$

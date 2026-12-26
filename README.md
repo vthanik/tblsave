@@ -1,0 +1,70 @@
+# tblsave
+
+`tblsave` saves a table you made with another R package as a Word (`.docx`), RTF or PDF file, and the file looks like the table you made. Colours, borders, fonts, merged cells, alignment, spanning headers and notes are kept.
+
+The name has no "a" and no "e" in the first half: `tblsave`, not `tablesave`. The `summata` package has a function called `tablesave()`, which is a different thing.
+
+## Why
+
+On gt 1.4.0 we made one cell red, bold and underlined, with a yellow fill and a blue border, and saved it with gt's own `gtsave()`. The RTF file had none of the five. The Word file kept the red, the bold and the yellow, lost the underline, and drew the border in grey. `tblsave()` keeps all five in all three formats.
+
+## Install
+
+```r
+# install.packages("pak")
+pak::pak("vthanik/tblsave")
+```
+
+You need R 4.3 or newer and the current release of the package that makes your tables: gt 1.4.0, gtsummary 2.7.0 or tfrmt 0.4.0. Older releases are not supported, so a site with a frozen R library has to update first.
+
+RTF and DOCX need nothing else. PDF needs Typst, which comes with [Quarto](https://quarto.org), or LaTeX. Run `tabular::check_setup()` to see what your computer has.
+
+## Save a table
+
+```r
+library(gt)
+library(tblsave)
+
+demography <- head(exibble, 4) |>
+  gt(rowname_col = "char") |>
+  tab_header("Table 1", "A small example") |>
+  tab_style(
+    cell_text(color = "red", decorate = "underline"),
+    cells_body(num, rows = 2)
+  )
+
+tblsave(demography, "table-1.rtf")
+```
+
+The end of the file name picks the format. Change `.rtf` to `.docx` or `.pdf` for the other two.
+
+To put several tables in one file, give a list. Each table starts on a new page:
+
+```r
+tblsave(list(demography, gt(head(mtcars))), "tables.docx", orientation = "landscape")
+```
+
+To change the pages first, turn the table into a `tabular` table. This one splits a wide table over two sets of columns:
+
+```r
+as_tabular(demography) |>
+  tabular::paginate(panels = 2) |>
+  tabular::emit("table-1.pdf")
+```
+
+## What you are told
+
+Some things have no place on paper, such as a table with a search box. `tblsave()` still saves the file and names each of them in a warning. If a file with something missing is no use to you, ask for an error instead:
+
+```r
+tblsave(demography, "table-1.rtf", strict = TRUE)
+```
+
+## Limits
+
+- Lines under two neighbouring spanning headers touch. gt leaves a small gap between them.
+- A table that asks for "the system's own font", as gt does by default, is saved in Arial.
+- Pictures from the internet are not downloaded. Use a picture file on your computer.
+- The result was compared with gt's own HTML by a program, and by eye in PDF. It has not been checked in Microsoft Word yet, so please open an issue if Word shows something else.
+
+Tables from rtables, rlistings, flextable and huxtable do not work yet. They come next.

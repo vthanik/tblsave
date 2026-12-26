@@ -1,0 +1,34 @@
+Package: tblsave
+Title: Save Tables from Other Packages to 'RTF', 'DOCX' and 'PDF'
+Version: 0.0.0.9000
+Authors@R:
+    person("Vignesh", "Thanikachalam", email = "about.vignesh@gmail.com",
+           role = c("aut", "cre", "cph"))
+Description: Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and
+    keeps its look: colours, borders, fonts, merged cells, alignment, spanning
+    headers and notes. Tables made with 'gt', 'gtsummary' and 'tfrmt' are
+    supported. Anything that paper cannot show is named in a warning. The
+    pages are written by 'tabular', without 'Microsoft Office' or 'Java'.
+License: MIT + file LICENSE
+URL: https://github.com/vthanik/tblsave
+BugReports: https://github.com/vthanik/tblsave/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.3.0)
+Imports:
+    cli,
+    rlang,
+    tabular (>= 0.3.2.9000),
+    xml2
+Suggests:
+    gt (>= 1.4.0),
+    gtsummary (>= 2.7.0),
+    rsvg,
+    testthat (>= 3.0.0),
+    tfrmt (>= 0.4.0),
+    withr
+Remotes:
+    vthanik/tabular
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

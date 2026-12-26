@@ -27,7 +27,7 @@ pak::pak("vthanik/tblsave")
 | table1, tables, htmlTable | |
 | formattable | A bar behind a number becomes a colour behind its text |
 | xtable | With the lines of its LaTeX tables |
-| arsenal, tableone | As `summary()` and `print()` show them |
+| tableone | As `print()` shows it |
 | `htmltools::HTML()` | Any table written as HTML |
 
 Interactive tables (reactable, DT) cannot be saved. r2rtf tables are saved without their look, with a warning, because r2rtf writes its own RTF.

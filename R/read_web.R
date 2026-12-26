@@ -242,12 +242,15 @@
 .css_drawn_lines <- function(vars) {
   out <- character()
   for (side in .sides) {
-    get <- \(what) vars[[paste0("--", what, "-", side)]]
-    if (identical(unname(vars[paste0("--border-", side)]), "1")) {
+    get <- function(what, other) {
+      name <- paste0("--", what, "-", side)
+      if (name %in% names(vars)) vars[[name]] else other
+    }
+    if (get("border", "0") == "1") {
       out[[paste0("border-", side)]] <- paste(
-        get("line-width"),
-        get("line-type"),
-        get("line-color")
+        get("line-width", "0.1em"),
+        get("line-type", "solid"),
+        get("line-color", "currentcolor")
       )
     }
   }
@@ -350,6 +353,7 @@
   if (!is.data.frame(x)) {
     return(.to_tabular.default(x, call))
   }
+  .need("formattable", "0.2.1", call)
   html <- as.character(format(x))
   .read_web(html, .kable_css(html), call)
 }
@@ -457,38 +461,9 @@
 }
 
 #' @export
-.to_tabular.arsenal_table <- function(x, call) {
-  .to_tabular(summary(x), call)
-}
-
-#' @export
-.to_tabular.summary.arsenal_table <- function(x, call) {
-  .need("knitr", "1.53", call)
-  parts <- as.data.frame(x, text = "html", list.ok = TRUE)
-  parts <- parts[vapply(parts, nrow, 1L) > 0L]
-  out <- lapply(seq_along(parts), \(k) {
-    html <- knitr::kable(
-      parts[[k]],
-      format = "html",
-      caption = if (length(x$title) >= k) x$title[[k]],
-      align = attr(parts[[k]], "align"),
-      row.names = FALSE,
-      escape = FALSE
-    )
-    tests <- attr(parts[[k]], "tests")
-    if (length(tests) > 0L) {
-      notes <- paste0("<tr><td colspan='100%'>", tests, "</td></tr>")
-      notes <- c("<tfoot>", notes, "</tfoot></table>")
-      html <- sub("</table>", paste(notes, collapse = ""), html, fixed = TRUE)
-    }
-    .read_web(html, .web_look, call)
-  })
-  if (length(out) == 1L) out[[1L]] else out
-}
-
-#' @export
 .to_tabular.TableOne <- function(x, call) {
   .need("knitr", "1.53", call)
+  .need("tableone", "0.13.2", call)
   text <- print(x, printToggle = FALSE)
   .to_tabular(knitr::kable(text, format = "html"), call)
 }

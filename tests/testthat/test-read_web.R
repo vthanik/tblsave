@@ -317,6 +317,25 @@ test_that("the look of a tinytable reaches the file", {
   expect_identical(docx_cell(cells, "term")$bottom, "000000")
 })
 
+test_that("a tinytable for Bootstrap keeps its lines and downloads nothing", {
+  skip_if_not_installed("tinytable", "0.20.0")
+  tab <- tinytable::theme_html(
+    tinytable::tt(demo),
+    engine = "bootstrap",
+    class = "table table-striped"
+  )
+  cells <- docx_cells(tab)
+  expect_identical(docx_cell(cells, "term")$top, "000000")
+  expect_identical(docx_cell(cells, "Median")$bottom, "000000")
+})
+
+test_that("an interactive tinytable is saved as a plain one, with a warning", {
+  skip_if_not_installed("tinytable", "0.20.0")
+  tab <- tinytable::theme_html(tinytable::tt(demo), engine = "tabulator")
+  expect_warning(spec <- as_tabular(tab), "interactive")
+  expect_identical(nrow(spec@data), 2L)
+})
+
 test_that("widths, merged cells and groups of a tinytable are kept", {
   skip_if_not_installed("tinytable", "0.20.0")
   tab <- tinytable::tt(demo, width = c(0.25, 0.75)) |>
@@ -366,19 +385,7 @@ test_that("a shadow that draws a line becomes a line", {
   expect_identical(docx_cell(cells, "x")$bottom, "000000")
 })
 
-# ---- arsenal and tableone ----
-
-test_that("an arsenal summary is saved with its groups in bold", {
-  skip_if_not_installed("arsenal")
-  data <- data.frame(arm = c("A", "A", "B", "B"), age = c(40, 50, 60, 70))
-  tab <- arsenal::tableby(arm ~ age, data = data)
-  one <- summary(tab, title = "Table 7")
-  expect_identical(as_tabular(one)@titles, "Table 7")
-  cells <- docx_cells(one)
-  expect_true(docx_cell(cells, "age")$bold)
-  expect_false(any(grepl("nbsp|\\*\\*", cells$text)))
-  expect_identical(docx_cells(tab)$text, cells$text[-1L])
-})
+# ---- tableone ----
 
 test_that("a tableone table is saved as it prints", {
   skip_if_not_installed("tableone")

@@ -43,7 +43,7 @@
 #' @param x *The table.* `<table>: required`. A table made
 #'   with gt, gtsummary, tfrmt, rtables, rlistings, flextable, huxtable, kable,
 #'   kableExtra, tinytable, modelsummary, table1, formattable, xtable,
-#'   htmlTable, tables, arsenal or tableone. A gt group, or an rtables table
+#'   htmlTable, tables or tableone. A gt group, or an rtables table
 #'   with `page_by` splits, gives a list of tables.
 #'   A data frame is passed to [`tabular::tabular()`].
 #'
@@ -91,7 +91,7 @@ as_tabular <- function(x) {
     paste(
       "Tables from gt, gtsummary, tfrmt, rtables, rlistings, flextable,",
       "huxtable, kable, kableExtra, tinytable, modelsummary, table1,",
-      "formattable, xtable, htmlTable, tables, arsenal and tableone are",
+      "formattable, xtable, htmlTable, tables and tableone are",
       "supported, and data frames."
     )
   }
@@ -132,6 +132,8 @@ as_tabular <- function(x) {
       call = call
     )
   }
+  # A table from an .rds file finds its print and format methods only then.
+  loadNamespace(package)
 }
 
 # Page settings that the user's session filled in.

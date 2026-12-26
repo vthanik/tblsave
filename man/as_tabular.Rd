@@ -10,7 +10,7 @@ as_tabular(x)
 \item{x}{\emph{The table.} \verb{<table>: required}. A table made
 with gt, gtsummary, tfrmt, rtables, rlistings, flextable, huxtable, kable,
 kableExtra, tinytable, modelsummary, table1, formattable, xtable,
-htmlTable, tables, arsenal or tableone. A gt group, or an rtables table
+htmlTable, tables or tableone. A gt group, or an rtables table
 with \code{page_by} splits, gives a list of tables.
 A data frame is passed to \code{\link[tabular:tabular]{tabular::tabular()}}.}
 }

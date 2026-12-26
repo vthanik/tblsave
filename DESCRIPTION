@@ -28,9 +28,8 @@ Imports:
     tabular (>= 0.3.2.9000),
     xml2
 Suggests:
-    arsenal,
     flextable (>= 0.10.5),
-    formattable,
+    formattable (>= 0.2.1),
     formatters (>= 0.5.13),
     gtsummary (>= 2.7.0),
     htmlTable,
@@ -44,7 +43,7 @@ Suggests:
     rsvg,
     rtables (>= 0.6.17),
     table1 (>= 1.5.1),
-    tableone,
+    tableone (>= 0.13.2),
     tables (>= 0.9.36),
     testthat (>= 3.0.0),
     tfrmt (>= 0.4.0),

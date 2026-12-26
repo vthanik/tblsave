@@ -100,3 +100,13 @@ test_that("a huxtable at the side of the page is reported", {
     "table on the right"
   )
 })
+
+test_that("a huxtable width in its own unit is kept", {
+  skip_if_not_installed("huxtable", "6.0.2")
+  tab <- huxtable::huxtable(a = "1", b = "2", add_colnames = FALSE)
+  expect_identical(.hux_width(huxtable::set_width(tab, 0.4)), "40%")
+  expect_identical(.hux_width(huxtable::set_width(tab, "300pt")), "300pt")
+  expect_identical(.hux_width(tab), "auto")
+  huxtable::col_width(tab) <- c(0.3, 0.7)
+  expect_identical(.hux_width(tab), "50%")
+})

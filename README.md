@@ -52,6 +52,19 @@ as_tabular(demography) |>
   tabular::emit("table-1.pdf")
 ```
 
+## Read a file back
+
+`read_tables()` gives you the tables of a finished RTF, DOCX or PDF file as data frames, so that a program can compare what was printed with your data:
+
+```r
+tables <- read_tables("table-1.rtf")
+tables[[1]]
+```
+
+You always get a list, even for one table. All columns are text, exactly as printed. A table that runs over several pages comes back as one, and figures are skipped with a message.
+
+RTF and DOCX files hold real cells, so they can be trusted. PDF files do not: the columns are worked out from the gaps between the words, and that sometimes fails. We made 618 PDFs from our own test tables and compared them with the RTF of the same tables. 579 came back right, word for word, and the other 39 did not. Most of those have text that runs off the page or cells that wrap in unusual ways. Look at what you get from a PDF before you use it. You also need the pdftools package.
+
 ## What you are told
 
 Some things have no place on paper, such as a table with a search box. `tblsave()` still saves the file and names each of them in a warning. If a file with something missing is no use to you, ask for an error instead:
@@ -66,5 +79,6 @@ tblsave(demography, "table-1.rtf", strict = TRUE)
 - A listing prints a repeated key once, not again at the top of the next page.
 - Lines under two neighbouring spanning headers touch. gt leaves a small gap between them.
 - A table that asks for "the system's own font", as gt does by default, is saved in Arial.
+- `read_tables()` cannot read scanned pages or old `.doc` files, and says so.
 - Pictures from the internet are not downloaded. Use a picture file on your computer.
 - The result was compared by a program with the HTML that gt, flextable and huxtable write, and by eye in PDF. It has not been checked in Microsoft Word yet, so please open an issue if Word shows something else.

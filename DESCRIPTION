@@ -7,8 +7,10 @@ Authors@R:
 Description: Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and
     keeps its look: colours, borders, fonts, merged cells, alignment, spanning
     headers and notes. Reads tables made with 'gt', 'gtsummary', 'tfrmt',
-    'rtables', 'rlistings', 'flextable' and 'huxtable'. Anything that paper cannot show is named in a warning. The
-    pages are written by 'tabular', without 'Microsoft Office' or 'Java'.
+    'rtables', 'rlistings', 'flextable' and 'huxtable'. Anything that paper
+    cannot show is named in a warning. Also reads the tables of a finished
+    file back into data frames, to check them against the data. The pages are
+    written by 'tabular', without 'Microsoft Office' or 'Java'.
 License: MIT + file LICENSE
 URL: https://github.com/vthanik/tblsave
 BugReports: https://github.com/vthanik/tblsave/issues
@@ -28,6 +30,7 @@ Suggests:
     gtsummary (>= 2.7.0),
     huxtable (>= 6.0.2),
     officer (>= 0.7.9),
+    pdftools (>= 3.4.0),
     rlistings (>= 0.2.13),
     rsvg,
     rtables (>= 0.6.17),

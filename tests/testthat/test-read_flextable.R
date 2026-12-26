@@ -128,3 +128,32 @@ test_that("what a flextable has and paper has not is named", {
   )
   expect_warning(as_tabular(field), "Word field")
 })
+
+test_that("the width of a flextable over the page and its kept rows stay", {
+  skip_without_flextable()
+  spec <- as_tabular(flextable::set_table_properties(
+    flex(),
+    width = 1,
+    layout = "autofit"
+  ))
+  meta <- tabular::as_grid(spec)@metadata
+  expect_identical(meta$preset@width_mode, "window")
+  tab <- flextable::keep_with_next(flex(), i = 1, value = TRUE)
+  file <- withr::local_tempfile(fileext = ".docx")
+  suppressMessages(tblsave(tab, file))
+  doc <- xml2::read_xml(unz(file, "word/document.xml"))
+  kept <- xml2::xml_find_all(doc, "//w:tr[.//w:keepNext]")
+  expect_match(xml2::xml_text(kept), "x1s", all = FALSE)
+  expect_no_match(xml2::xml_text(kept), "y2s")
+})
+
+test_that("a Word field and an equation are reported", {
+  skip_without_flextable()
+  tab <- flextable::compose(
+    flex(),
+    i = 1,
+    j = 1,
+    value = flextable::as_paragraph(flextable::as_word_field("PAGE"))
+  )
+  expect_warning(as_tabular(tab), "Word field", class = "tblsave_warning_loss")
+})

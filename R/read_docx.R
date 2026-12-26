@@ -101,10 +101,9 @@
       next
     }
     own <- \(x) if (section[[k]] <= length(x)) x[[section[[k]]]]
-    nc <- max(cells$col + cells$span - 1L)
-    tables[[k]] <- .shape_table(cells, nc, lines, own(notes), own(tops))
+    tables[[k]] <- .shape_tables(cells, lines, own(notes), own(tops))
   }
-  list(tables = tables, figures = figures)
+  list(tables = unlist(tables, recursive = FALSE), figures = figures)
 }
 
 # Turn what is not text, but prints, into text; drop what does not print.

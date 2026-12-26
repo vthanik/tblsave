@@ -60,15 +60,14 @@
       figures <- figures + 1L
       next
     }
-    tables[[k]] <- .shape_table(
+    tables[[k]] <- .shape_tables(
       cells,
-      max(cells$col + cells$span - 1L),
       lines,
       band("foot", page$at[[k]]),
       band("top", page$at[[k]])
     )
   }
-  list(tables = tables, figures = figures)
+  list(tables = unlist(tables, recursive = FALSE), figures = figures)
 }
 
 # `\binN` is followed by N bytes of anything, also braces.

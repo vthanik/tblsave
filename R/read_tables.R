@@ -147,6 +147,57 @@ read_tables <- function(file) {
   gsub("^[ \n]+|[ \n]+$", "", x)
 }
 
+# The tables in one block of rows. A repeated header only works at the top of a
+# table, so rows above a marked header are something else: the titles of SAS,
+# which prints them as rows, or another table right above this one.
+.shape_tables <- function(cells, before, after, top = NULL) {
+  marked <- vapply(split(cells$header, cells$row), all, NA)
+  run <- cumsum(c(TRUE, marked[-1L] != marked[-length(marked)]))
+  # A marked row of one cell alone is a group heading, not the labels.
+  labels <- marked & tabulate(match(cells$row, as.numeric(names(marked)))) > 1L
+  starts <- marked & !duplicated(run) & run > 1L & run %in% run[labels]
+  part <- cumsum(starts)
+  parts <- split(cells, part[match(cells$row, as.numeric(names(marked)))])
+  out <- vector("list", length(parts))
+  for (k in seq_along(parts)) {
+    own <- parts[[k]]
+    text <- split(own$text, own$row)
+    text <- text[vapply(text, \(t) any(nzchar(.clean_text(t))), NA)]
+    several <- lengths(text) > 1L
+    # Two rows of several cells, the last row one of them: a table. A single
+    # one is a band, such as a protocol beside a page number.
+    if (
+      k < length(parts) &&
+        !any(own$header) &&
+        !(sum(several) > 1L && several[[length(several)]])
+    ) {
+      before <- c(before, .foot_lines(character(), text))
+      next
+    }
+    own <- .used_columns(own)
+    nc <- max(own$col + own$span - 1L)
+    out[[k]] <- .shape_table(own, nc, before, after, top)
+    before <- character()
+  }
+  out
+}
+
+# Number the columns by the rows with several cells. A title or note that is
+# wider than the table, or a row of another table, adds no column.
+.used_columns <- function(cells) {
+  end <- cells$col + cells$span - 1L
+  several <- cells$row %in% cells$row[duplicated(cells$row)]
+  if (!any(several)) {
+    return(cells)
+  }
+  ends <- sort(unique(end[several]))
+  at <- \(x) pmin(findInterval(x, ends, left.open = TRUE) + 1L, length(ends))
+  from <- at(cells$col)
+  cells$span <- at(end) - from + 1L
+  cells$col <- from
+  cells
+}
+
 # One table as it stands in the file. `cells` has a row for each cell with
 # `row`, `col`, `span`, `text` and `header`, `nc` columns in all; `before` are
 # the lines above the table, `after` those at the foot of the page and `top`

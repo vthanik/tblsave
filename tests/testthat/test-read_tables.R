@@ -1,5 +1,5 @@
 # What these tests cannot show: files made by Word or SAS themselves. The SAS
-# text below was written by hand after the RTF that SAS documents.
+# text below was written by hand, with the row layout of real SAS files.
 
 saved <- function(x, ext, ..., env = parent.frame()) {
   file <- withr::local_tempfile(fileext = ext, .local_envir = env)
@@ -198,6 +198,90 @@ test_that("the RTF of SAS is read, with the title from the page header", {
   )
   expect_identical(attr(got, "details")$titles[[1L]], "Table 14.1.1")
   expect_identical(attr(got, "details")$notes[[1L]], "Source: ADSL")
+})
+
+# `ods tagsets.rtf` prints titles as rows without a mark, wider than the table,
+# and marks the header rows below them.
+sas_page <- function(..., by = NULL) {
+  label <- function(...) {
+    sub("trowd", "trowd\\trhdr", rtf_row(...), fixed = TRUE)
+  }
+  paste0(
+    "{\\pard\\par}\n",
+    rtf_row("Protocol: X", "Page {}{ of }{}", def = "\\cellx6800\\cellx13600"),
+    rtf_row("Table 14.1.1", def = "\\cellx13600"),
+    rtf_row("", def = "\\cellx10"),
+    rtf_row("Safety Set", def = "\\cellx13600"),
+    if (!is.null(by)) rtf_row(by, def = "\\cellx612"),
+    label("", "Active", def = "\\cellx3000\\cellx9000"),
+    label("Sex", "Low", "High", def = "\\cellx3000\\cellx5000\\cellx9000"),
+    ...,
+    rtf_row("Source: ADSL", def = "\\cellx13630"),
+    "{\\pard\\par}\n\\pard\\sect\\sectd\n"
+  )
+}
+sas_line <- function(...) {
+  rtf_row(..., def = "\\cellx3000\\cellx5000\\cellx9000")
+}
+
+test_that("titles that SAS prints as table rows are titles, not data", {
+  file <- rtf(
+    sas_page(sas_line("F", "53", "50")),
+    sas_page(sas_line("M", "33", "34"))
+  )
+  got <- read_tables(file)
+  expect_length(got, 1L)
+  expect_identical(
+    got[[1L]],
+    data.frame(Sex = c("F", "M"), Low = c("53", "33"), High = c("50", "34"))
+  )
+  details <- attr(got, "details")
+  expect_identical(details$titles[[1L]], c("Table 14.1.1", "Safety Set"))
+  expect_identical(details$header[[1L]][1L, ], c("", "Active", "Active"))
+  expect_identical(details$notes[[1L]], "Source: ADSL")
+  expect_identical(details$confidence, "high")
+})
+
+test_that("the by line of SAS keeps its tables apart", {
+  got <- read_tables(rtf(
+    sas_page(sas_line("F", "53", "50"), by = "Age=1"),
+    sas_page(sas_line("F", "33", "34"), by = "Age=2")
+  ))
+  titles <- attr(got, "details")$titles
+  expect_identical(vapply(titles, `[[`, "", 3L), c("Age=1", "Age=2"))
+  expect_identical(got[[2L]]$Low, "33")
+})
+
+test_that("a table right above another one is not lost", {
+  label <- function(...) {
+    sub("trowd", "trowd\\trhdr", rtf_row(...), fixed = TRUE)
+  }
+  got <- read_tables(rtf(
+    rtf_row("a", "b"),
+    rtf_row("1", "2"),
+    label("c", "d"),
+    rtf_row("3", "4"),
+    label("e", "f"),
+    rtf_row("5", "6")
+  ))
+  expect_identical(
+    lapply(got, names),
+    list(c("a", "b"), c("c", "d"), c("e", "f"))
+  )
+  expect_identical(vapply(got, \(t) t[[1L]], ""), c("1", "3", "5"))
+})
+
+test_that("a group heading that is marked as a header stays in its table", {
+  mark <- function(...) sub("trowd", "trowd\\trhdr", rtf_row(...), fixed = TRUE)
+  got <- read_tables(rtf(
+    mark("Grade", "Placebo"),
+    mark("ALT", def = "\\cellx5000"),
+    rtf_row("0", "77"),
+    mark("AST", def = "\\cellx5000"),
+    rtf_row("0", "80")
+  ))
+  expect_length(got, 1L)
+  expect_identical(got[[1L]][[1L]], c("0", "AST", "0"))
 })
 
 # The details of RTF ------------------------------------------------------

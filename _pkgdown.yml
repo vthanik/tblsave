@@ -30,7 +30,7 @@ navbar:
     right: [search, github]
   components:
     articles:
-      text: Examples
+      text: Articles
       menu:
       - text: Tables made with
       - text: "gt, gtsummary and tfrmt"

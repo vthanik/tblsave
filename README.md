@@ -73,6 +73,28 @@ Some things have no place on paper, such as a table with a search box. `tblsave(
 tblsave(demography, "table-1.rtf", strict = TRUE)
 ```
 
+## How it compares
+
+We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package's own function and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
+
+| Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
+|---|---|---|---|---|
+| gt 1.4.0 | 11 of 18 | 18 of 18 | 5 of 18 | 18 of 18 |
+| flextable 0.10.5 | 21 of 21 | 21 of 21 | 20 of 21 | 21 of 21 |
+| huxtable 6.0.2 | 15 of 17 | 17 of 17 | 16 of 17 | 17 of 17 |
+
+So the gain is large for gt and small for the other two. If you use flextable and only need Word files, its own `save_as_docx()` already does the job. officer has no row here because its `body_add_table()` cannot style a single cell; flextable is the package that adds this to officer.
+
+Time to save 1,000 rows and 6 columns on a Mac mini M4:
+
+| Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
+|---|---|---|---|---|
+| gt | 18.4 s | 2.0 s | 2.3 s | 1.8 s |
+| flextable | 5.9 s | 9.5 s | 0.8 s | 9.5 s |
+| huxtable | 10.5 s | 1.6 s | under 0.1 s | 1.5 s |
+
+The others also do things that `tblsave` does not. flextable and huxtable write PowerPoint files, huxtable writes Excel files, and flextable can number its captions with a Word field. The RTF files of `tblsave` are 1.4 to 2.2 times as large. We did not score PDF files or decimal alignment. To run the comparison yourself, use `tools/scorecard.R` in the source.
+
 ## Limits
 
 - rtables and rlistings tables hold no fonts or colours. They are saved in Arial 9 with bold headers and thin lines.

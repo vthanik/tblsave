@@ -5,10 +5,6 @@
 Colours, borders, fonts, merged cells, alignment, spanning headers and
 notes are kept.
 
-The name has no “a” and no “e” in the first half: `tblsave`, not
-`tablesave`. The `summata` package has a function called `tablesave()`,
-which is a different thing.
-
 ## Why
 
 On gt 1.4.0 we made one cell red, bold and underlined, with a yellow

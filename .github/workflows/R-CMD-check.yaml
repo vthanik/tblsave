@@ -56,7 +56,7 @@ jobs:
             gh release download -R quarto-dev/quarto-cli -p 'quarto-*-win.zip' --clobber && break
             sleep $((i * 15))
           done
-          unzip -q quarto-*-win.zip -d quarto
+          7z x -bso0 -oquarto quarto-*-win.zip
           quarto/bin/quarto.exe --version
           cygpath -w "$PWD/quarto/bin" >> "$GITHUB_PATH"
 

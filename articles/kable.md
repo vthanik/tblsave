@@ -74,7 +74,7 @@ tiny_table
 | 704                | 9 (10.5)  | 8 (11.1)  |
 | Safety population. |           |           |
 
-Enrolment by site {#tinytable_8r7qntsoro8y673j05bk .table .tinytable
+Enrolment by site {#tinytable_i0f7od82h333utqo71gm .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

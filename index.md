@@ -15,13 +15,21 @@ yellow, lost the underline, and drew the border in grey.
 [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
 keeps all five in all three formats.
 
-## Install
+## Installation
+
+`tblsave` is not on CRAN yet. Install the development version from
+GitHub:
 
 ``` r
 
 # install.packages("pak")
 pak::pak("vthanik/tblsave")
+# or
+remotes::install_github("vthanik/tblsave")
 ```
+
+Both also install the development version of
+[tabular](https://github.com/vthanik/tabular), which writes the pages.
 
 ## Which tables
 

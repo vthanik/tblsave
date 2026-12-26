@@ -5,7 +5,7 @@
 \alias{tblsave-package}
 \title{tblsave: Save Tables from Other Packages to 'RTF', 'DOCX' and 'PDF'}
 \description{
-Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and keeps its look: colours, borders, fonts, merged cells, alignment, spanning headers and notes. Tables made with 'gt', 'gtsummary' and 'tfrmt' are supported. Anything that paper cannot show is named in a warning. The pages are written by 'tabular', without 'Microsoft Office' or 'Java'.
+Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and keeps its look: colours, borders, fonts, merged cells, alignment, spanning headers and notes. Reads tables made with 'gt', 'gtsummary', 'tfrmt', 'rtables', 'rlistings', 'flextable' and 'huxtable'. Anything that paper cannot show is named in a warning. The pages are written by 'tabular', without 'Microsoft Office' or 'Java'.
 }
 \seealso{
 Useful links:

@@ -6,8 +6,8 @@ Authors@R:
            role = c("aut", "cre", "cph"))
 Description: Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and
     keeps its look: colours, borders, fonts, merged cells, alignment, spanning
-    headers and notes. Tables made with 'gt', 'gtsummary' and 'tfrmt' are
-    supported. Anything that paper cannot show is named in a warning. The
+    headers and notes. Reads tables made with 'gt', 'gtsummary', 'tfrmt',
+    'rtables', 'rlistings', 'flextable' and 'huxtable'. Anything that paper cannot show is named in a warning. The
     pages are written by 'tabular', without 'Microsoft Office' or 'Java'.
 License: MIT + file LICENSE
 URL: https://github.com/vthanik/tblsave
@@ -22,9 +22,15 @@ Imports:
     tabular (>= 0.3.2.9000),
     xml2
 Suggests:
+    flextable (>= 0.10.5),
+    formatters (>= 0.5.13),
     gt (>= 1.4.0),
     gtsummary (>= 2.7.0),
+    huxtable (>= 6.0.2),
+    officer (>= 0.7.9),
+    rlistings (>= 0.2.13),
     rsvg,
+    rtables (>= 0.6.17),
     testthat (>= 3.0.0),
     tfrmt (>= 0.4.0),
     withr

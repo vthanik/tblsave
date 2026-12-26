@@ -101,12 +101,16 @@
 
 # `table` is the <table> node, with a class test for its heading rows.
 # Returns the arguments of new_tabular(), without `page`.
-.read_html_table <- function(table, is_title, is_group) {
+.read_html_table <- function(
+  table,
+  is_title = \(rows) logical(length(rows)),
+  is_group = is_title
+) {
   styles <- .style_book()
   root <- .css_look(.css_parse(xml2::xml_attr(table, "style")), .root_look())
   sections <- list(
     thead = xml2::xml_find_all(table, "./thead/tr"),
-    tbody = xml2::xml_find_all(table, "./tbody/tr | ./tbody[td]"),
+    tbody = xml2::xml_find_all(table, "./tr | ./tbody/tr | ./tbody[td]"),
     tfoot = xml2::xml_find_all(table, "./tfoot/tr")
   )
   size <- lengths(sections)
@@ -218,7 +222,6 @@
   titles <- lines(title_rows)
   caption <- xml2::xml_find_first(table, "./caption")
   if (!is.na(caption)) {
-    .lose("approximated", "the caption, saved as the first title line")
     look <- .css_look(
       .tag_css("caption", .css_parse(xml2::xml_attr(caption, "style"))),
       root
@@ -238,6 +241,48 @@
     font_family = root$font_family,
     font_size = root$font_size
   )
+}
+
+# Build the table from what .read_html_table() returned. `width` is the CSS
+# width of the table; `inside` the width between the margins, in inches.
+.finish <- function(args, table, width, inside = NULL) {
+  spec <- do.call(tabular::new_tabular, args)
+  col <- xml2::xml_find_all(table, "./col | ./colgroup/col")
+  cols <- vapply(
+    xml2::xml_attr(col, "style"),
+    \(s) {
+      css <- .css_parse(s)
+      if ("width" %in% names(css)) css[["width"]] else NA_character_
+    },
+    "",
+    USE.NAMES = FALSE
+  )
+  if (!all(is.na(cols))) {
+    inside <- inside %||% .inside(spec)
+    whole <- .css_length(width, inside * 72)
+    if (is.na(whole)) {
+      whole <- inside * 72
+    }
+    args$width <- vapply(
+      cols,
+      \(w) if (is.na(w)) NA_real_ else .css_length(w, whole) / 72,
+      0,
+      USE.NAMES = FALSE
+    )
+    spec <- do.call(tabular::new_tabular, args)
+  }
+  if (identical(width, "100%")) {
+    spec <- tabular::preset(spec, width_mode = "window")
+  }
+  spec
+}
+
+# The width between the margins of the page a table will be printed on.
+.inside <- function(spec) {
+  page <- spec@preset
+  paper <- list(letter = c(8.5, 11), a4 = c(8.27, 11.69))[[page@paper_size]]
+  side <- if (page@orientation == "landscape") paper[[2L]] else paper[[1L]]
+  side - sum(rep_len(page@margins, 4L)[c(2L, 4L)])
 }
 
 # The four edges of every cell after neighbours have agreed on one line:
@@ -401,6 +446,8 @@
     },
     wrap = if (!l$wrap) FALSE,
     line_height = l$line_height,
+    rotate = l$rotate,
+    row_height = l$row_height,
     padding_top = pad("top"),
     padding_right = pad("right"),
     padding_bottom = pad("bottom"),

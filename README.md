@@ -15,7 +15,7 @@ On gt 1.4.0 we made one cell red, bold and underlined, with a yellow fill and a 
 pak::pak("vthanik/tblsave")
 ```
 
-You need R 4.3 or newer and the current release of the package that makes your tables: gt 1.4.0, gtsummary 2.7.0 or tfrmt 0.4.0. Older releases are not supported, so a site with a frozen R library has to update first.
+You need R 4.3 or newer and the current release of the package that makes your tables: gt 1.4.0, gtsummary 2.7.0, tfrmt 0.4.0, rtables 0.6.17, rlistings 0.2.13, flextable 0.10.5 or huxtable 6.0.2. Older releases are not supported, so a site with a frozen R library has to update first.
 
 RTF and DOCX need nothing else. PDF needs Typst, which comes with [Quarto](https://quarto.org), or LaTeX. Run `tabular::check_setup()` to see what your computer has.
 
@@ -62,9 +62,9 @@ tblsave(demography, "table-1.rtf", strict = TRUE)
 
 ## Limits
 
+- rtables and rlistings tables hold no fonts or colours. They are saved in Arial 9 with bold headers and thin lines.
+- A listing prints a repeated key once, not again at the top of the next page.
 - Lines under two neighbouring spanning headers touch. gt leaves a small gap between them.
 - A table that asks for "the system's own font", as gt does by default, is saved in Arial.
 - Pictures from the internet are not downloaded. Use a picture file on your computer.
-- The result was compared with gt's own HTML by a program, and by eye in PDF. It has not been checked in Microsoft Word yet, so please open an issue if Word shows something else.
-
-Tables from rtables, rlistings, flextable and huxtable do not work yet. They come next.
+- The result was compared by a program with the HTML that gt, flextable and huxtable write, and by eye in PDF. It has not been checked in Microsoft Word yet, so please open an issue if Word shows something else.

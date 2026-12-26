@@ -26,7 +26,8 @@ writes no file.}
 \emph{The path of the file, invisibly.}
 }
 \description{
-Give it the table you made with gt, gtsummary or tfrmt and a file name.
+Give it a file name and the table you made with gt, gtsummary, tfrmt,
+rtables, rlistings, flextable or huxtable.
 Colours, borders, fonts, merged cells, alignment, spanning headers and
 notes are saved as they are. Each package's own colours reach the page.
 }

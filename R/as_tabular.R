@@ -18,15 +18,21 @@
 #' **Fonts.** A table that asks for "the system's own font", as gt does by
 #' default, is saved in Arial, because a file has no system font.
 #'
+#' **Default looks.** rtables and rlistings objects hold no fonts or colours.
+#' They are saved in Arial 9 with bold headers and thin lines. A huxtable
+#' without a font is saved in Arial too.
+#'
+#' **Column widths.** A set width grows when a word does not fit in it.
+#'
 #' **Spanning headers.** The lines under two neighbours touch. gt leaves a
 #' small gap between them.
 #'
-#' @param x *The table.* `<gt_tbl | gtsummary | data.frame | tabular_spec>: required`.
-#'   A gt group gives a list with one table for each of its members. A data
-#'   frame is passed to [`tabular::tabular()`].
+#' @param x *The table.* `<table>: required`. A table made
+#'   with gt, gtsummary, tfrmt, rtables, rlistings, flextable or huxtable. A gt
+#'   group, or an rtables table with `page_by` splits, gives a list of tables.
+#'   A data frame is passed to [`tabular::tabular()`].
 #'
-#' @return *A `tabular_spec`, or a list of them for a gt group.* Pass it to
-#'   [`tabular::emit()`].
+#' @return *A `tabular_spec`, or a list of them.* Pass it to [`tabular::emit()`].
 #'
 #' @examples
 #' # ---- Example 1: Split a wide gt table over two sets of columns ----
@@ -65,7 +71,10 @@ as_tabular <- function(x) {
   hint <- if (inherits(x, "tfrmt")) {
     "This is a table plan without data: use {.code tfrmt::print_to_gt(x, data)} first."
   } else {
-    "Tables from gt, gtsummary and tfrmt are supported, and data frames."
+    paste(
+      "Tables from gt, gtsummary, tfrmt, rtables, rlistings, flextable and",
+      "huxtable are supported, and data frames."
+    )
   }
   cli::cli_abort(
     c(

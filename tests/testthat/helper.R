@@ -37,6 +37,7 @@ docx_cells <- function(x, ...) {
       font = get(tc, ".//w:r/w:rPr/w:rFonts", "ascii"),
       fill = get(tc, "./w:tcPr/w:shd", "fill"),
       align = get(tc, "./w:p/w:pPr/w:jc"),
+      indent = as.numeric(get(tc, "./w:tcPr/w:tcMar/w:left", "w")),
       top = edge("top"),
       right = edge("right"),
       bottom = edge("bottom"),

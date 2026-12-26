@@ -6,7 +6,7 @@
       Error in `as_tabular()`:
       ! `x` is not a table that can be saved.
       x You supplied a number.
-      i Tables from gt, gtsummary and tfrmt are supported, and data frames.
+      i Tables from gt, gtsummary, tfrmt, rtables, rlistings, flextable and huxtable are supported, and data frames.
 
 ---
 

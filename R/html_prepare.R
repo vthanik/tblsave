@@ -1,0 +1,71 @@
+# html_prepare.R: bring the HTML of huxtable and flextable into the form that
+# .read_html_table() reads: every look in a `style` attribute.
+
+# Write the rules of <style> blocks into the elements they name. Only rules
+# for one class (`.name { }`) count; these two packages use no others for the
+# look of a cell.
+.inline_classes <- function(doc) {
+  css <- paste(
+    xml2::xml_text(xml2::xml_find_all(doc, "//style")),
+    collapse = "\n"
+  )
+  found <- regmatches(
+    css,
+    gregexpr("(?<=^|[}\\s])\\.[\\w-]+\\s*\\{[^}]*\\}", css, perl = TRUE)
+  )[[1L]]
+  rules <- trimws(sub("^[^{]*\\{([^}]*)\\}$", "\\1", found))
+  names(rules) <- sub("^\\.([A-Za-z0-9_-]+).*$", "\\1", found)
+  nodes <- xml2::xml_find_all(doc, "//table | //table//*[@class]")
+  class <- strsplit(xml2::xml_attr(nodes, "class", default = ""), "\\s+")
+  from_class <- vapply(
+    class,
+    \(k) paste(rules[names(rules) %in% k], collapse = ";"),
+    ""
+  )
+  own <- xml2::xml_attr(nodes, "style", default = "")
+  xml2::xml_set_attr(nodes, "style", paste0(from_class, ";", own))
+  doc
+}
+
+# A cell whose only content is one <p> or <div> takes over the look of that
+# block, as both packages put alignment, padding and rotation there.
+.fold_blocks <- function(doc) {
+  cells <- xml2::xml_find_all(
+    doc,
+    paste0(
+      "//table//*[(self::td or self::th) and count(*) = 1",
+      " and (p or div) and not(text()[normalize-space()])]"
+    )
+  )
+  if (length(cells) == 0L) {
+    return(doc)
+  }
+  blocks <- xml2::xml_find_first(cells, "./*")
+  outer <- xml2::xml_attr(cells, "style", default = "")
+  inner <- xml2::xml_attr(blocks, "style", default = "")
+  key <- paste(outer, inner, sep = "\r")
+  first <- which(!duplicated(key))
+  both <- vapply(
+    first,
+    \(k) .css_fold(.css_parse(outer[[k]]), .css_parse(inner[[k]])),
+    ""
+  )
+  xml2::xml_set_attr(cells, "style", both[match(key, key[first])])
+  xml2::xml_set_name(blocks, "span")
+  xml2::xml_set_attr(blocks, "style", NULL)
+  doc
+}
+
+.css_fold <- function(cell, block) {
+  names(block) <- as.character(names(block))
+  none <- startsWith(names(block), "border-") |
+    startsWith(names(block), "margin") |
+    block == "transparent"
+  block <- block[!none]
+  for (name in intersect(paste0("padding-", .sides), names(block))) {
+    outer <- if (name %in% names(cell)) .css_length(cell[[name]]) else 0
+    block[[name]] <- paste0(outer + .css_length(block[[name]]), "pt")
+  }
+  cell[names(block)] <- block
+  paste0(names(cell), ":", cell, collapse = ";")
+}

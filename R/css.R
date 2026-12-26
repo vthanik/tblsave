@@ -214,13 +214,15 @@
 .css_web <- c(
   "-moz-osx-font-smoothing",
   "-webkit-font-smoothing",
+  "-ms-writing-mode",
+  "-webkit-writing-mode",
   "border-collapse",
   "border-spacing",
   "box-sizing",
+  "break-inside",
   "caption-side",
   "cursor",
   "display",
-  "height",
   "left",
   "margin",
   "margin-bottom",
@@ -236,6 +238,7 @@
   "overflow-wrap",
   "overflow-x",
   "overflow-y",
+  "page-break-inside",
   "position",
   "table-layout",
   "top",
@@ -394,6 +397,18 @@
           out$line_height <- number
         }
       }
+    } else if (name == "writing-mode") {
+      # Text that reads down; turned half round, it reads up.
+      half <- has("transform") &&
+        grepl("rotate(180deg)", css[["transform"]], fixed = TRUE)
+      if (startsWith(low, "vertical")) {
+        out$rotate <- if (half) 90 else 270
+      }
+    } else if (name == "transform") {
+      keep <- low == "none" || has("writing-mode")
+    } else if (name == "height") {
+      height <- if (!endsWith(low, "%")) .css_length(low, out$font_size)
+      out$row_height <- if (isTRUE(height > 0)) height
     } else if (startsWith(name, "padding-")) {
       out[[sub("-", "_", name)]] <- .css_length(low, out$font_size)
     } else if (

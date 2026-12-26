@@ -24,6 +24,9 @@
       grepl(paste0("(^| )", class, "( |$)"), xml2::xml_attr(rows, "class"))
     }
   }
+  if (!is.na(xml2::xml_find_first(table, "./caption"))) {
+    .lose("approximated", "the caption, saved as the first title line")
+  }
   args <- .read_html_table(
     table,
     has("gt_heading"),
@@ -32,46 +35,14 @@
 
   page <- .gt_page(option)
   inside <- diff(c(page$left, page$width - page$right))
-  args$width <- .gt_widths(table, option("table_width"), inside)
   args$page <- page$settings
-  spec <- do.call(tabular::new_tabular, args)
-  if (identical(option("table_width"), "100%")) {
-    spec <- tabular::preset(spec, width_mode = "window")
-  }
-  spec
+  .finish(args, table, option("table_width"), inside)
 }
 
 # A function that looks up one option.
 .gt_options <- function(x) {
   options <- x[["_options"]]
   \(name) options$value[[match(name, options$parameter)]]
-}
-
-# Column widths in inches; NULL when gt leaves them to the text.
-.gt_widths <- function(table, table_width, inside) {
-  col <- xml2::xml_attr(xml2::xml_find_all(table, "./colgroup/col"), "style")
-  width <- vapply(
-    col,
-    \(s) {
-      css <- .css_parse(s)
-      if ("width" %in% names(css)) css[["width"]] else NA_character_
-    },
-    "",
-    USE.NAMES = FALSE
-  )
-  if (all(is.na(width))) {
-    return(NULL)
-  }
-  whole <- .css_length(table_width, inside * 72)
-  if (is.na(whole)) {
-    whole <- inside * 72
-  }
-  vapply(
-    width,
-    \(w) if (is.na(w)) NA_real_ else .css_length(w, whole) / 72,
-    0,
-    USE.NAMES = FALSE
-  )
 }
 
 # Page options that differ from gt's own defaults; the rest is left to the

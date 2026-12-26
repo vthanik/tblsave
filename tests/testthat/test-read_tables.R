@@ -119,7 +119,7 @@ test_that("spanning headers tell equal labels apart, and blanks stay blank", {
     data.frame(id = c("a", "b"), x = c("1", ""), y = c("", "4"))
   ) |>
     tabular::define_cols(label = c(id = "", x = "n", y = "n")) |>
-    tabular::headers("Active" = "x", "Placebo" = "y")
+    tabular::spanners("Active" = "x", "Placebo" = "y")
   for (ext in c(".rtf", ".docx")) {
     got <- read_tables(saved(spec, ext))[[1L]]
     expect_named(got, c("V1", "Active: n", "Placebo: n"))

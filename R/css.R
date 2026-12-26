@@ -274,6 +274,17 @@
   "ui-monospace"
 )
 
+# Fonts of the same widths, for a computer without the named one. Linux has the
+# Liberation fonts and none of the others.
+.like_fonts <- list(
+  courier = c("Courier New", "Liberation Mono"),
+  `courier new` = "Liberation Mono",
+  times = c("Times New Roman", "Liberation Serif"),
+  `times new roman` = "Liberation Serif",
+  helvetica = c("Arial", "Liberation Sans"),
+  arial = "Liberation Sans"
+)
+
 .css_fonts <- function(x) {
   fonts <- trimws(gsub("[\"']", "", strsplit(x, ",", fixed = TRUE)[[1L]]))
   # tabular refuses these, since a font name goes into the file as it is.
@@ -297,7 +308,10 @@
   ]
   known <- match(tolower(fonts), names(generic))
   fonts[!is.na(known)] <- generic[known[!is.na(known)]]
-  if (length(fonts) == 0L) "Arial" else fonts
+  if (length(fonts) == 0L) {
+    return("Arial")
+  }
+  unique(unlist(lapply(fonts, \(font) c(font, .like_fonts[[tolower(font)]]))))
 }
 
 # The look of an element: what it declares over what it inherits. Colours

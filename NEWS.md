@@ -6,6 +6,8 @@
 
 * `tblsave()` also saves tables made with kable, kableExtra, tinytable, modelsummary, table1, formattable, xtable, htmlTable, tables and tableone, and a table in `htmltools::HTML()`.
 
+* `tblsave()` names a look-alike for Courier, Times, Helvetica and Arial, so that a computer without the font, such as most Linux servers, prints a font of the same widths and not a serif one.
+
 * `as_tabular()` turns such a table into a tabular table, to change its pages before saving.
 
 * The website shows each kind of table next to its saved page.

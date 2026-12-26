@@ -140,3 +140,19 @@ test_that("a border without a width or with an odd colour is still drawn", {
     0L
   )
 })
+
+test_that("a font that Linux lacks is followed by its look-alikes", {
+  expect_identical(
+    .css_fonts("Courier, system-ui, Roboto, sans-serif"),
+    c("Courier", "Courier New", "Liberation Mono", "Roboto", "sans")
+  )
+  expect_identical(
+    .css_fonts("Times New Roman"),
+    c("Times New Roman", "Liberation Serif")
+  )
+  # A font that the table names itself is not repeated.
+  expect_identical(
+    .css_fonts("Helvetica, Arial, Georgia"),
+    c("Helvetica", "Arial", "Liberation Sans", "Georgia")
+  )
+})

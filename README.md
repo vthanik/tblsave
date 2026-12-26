@@ -15,7 +15,26 @@ On gt 1.4.0 we made one cell red, bold and underlined, with a yellow fill and a 
 pak::pak("vthanik/tblsave")
 ```
 
-You need R 4.3 or newer. gt 1.4.0 is installed with `tblsave`. If another package makes your tables, you need its current release: gtsummary 2.7.0, tfrmt 0.4.0, rtables 0.6.17, rlistings 0.2.13, flextable 0.10.5 or huxtable 6.0.2. Older releases are not supported, so a site with a frozen R library has to update first.
+## Which tables
+
+| Made with | Note |
+|---|---|
+| gt, gtsummary, tfrmt | |
+| rtables, rlistings | They hold no fonts or colours; you get Arial 9 and thin lines |
+| flextable, huxtable | |
+| kable, kableExtra | Use `format = "html"` or Markdown, not LaTeX |
+| tinytable, modelsummary | |
+| table1, tables, htmlTable | |
+| formattable | A bar behind a number becomes a colour behind its text |
+| xtable | With the lines of its LaTeX tables |
+| arsenal, tableone | As `summary()` and `print()` show them |
+| `htmltools::HTML()` | Any table written as HTML |
+
+Interactive tables (reactable, DT) cannot be saved. r2rtf tables are saved without their look, with a warning, because r2rtf writes its own RTF.
+
+## Requirements
+
+You need R 4.3 or newer. gt 1.4.0 is installed with `tblsave`. If another package makes your tables, you need its current release: gtsummary 2.7.0, tfrmt 0.4.0, rtables 0.6.17, rlistings 0.2.13, flextable 0.10.5, huxtable 6.0.2 or tinytable 0.20.0. Older releases are not supported, so a site with a frozen R library has to update first.
 
 RTF and DOCX need nothing else. PDF needs Typst, which comes with [Quarto](https://quarto.org), or LaTeX. Run `tabular::check_setup()` to see what your computer has.
 

@@ -189,10 +189,13 @@
   ))
   spanner <- vector("list", length(text))
   for (k in which(nested | shape)) {
-    # gt draws the line below a spanner on a box inside the cell.
+    # gt and others draw the line below a spanner on a box inside the cell.
     box <- xml2::xml_find_first(
       nodes[[k]],
-      "./div[contains(@class, 'gt_column_spanner')]"
+      paste0(
+        "./div[contains(@class, 'gt_column_spanner') or",
+        " (parent::th and contains(@style, 'border-bottom'))]"
+      )
     )
     if (!is.na(box)) {
       spanner[[k]] <- .css_look(

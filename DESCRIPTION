@@ -7,7 +7,8 @@ Authors@R:
 Description: Saves a finished table as an 'RTF', 'DOCX' or 'PDF' file and
     keeps its look: colours, borders, fonts, merged cells, alignment, spanning
     headers and notes. Reads tables made with 'gt', 'gtsummary', 'tfrmt',
-    'rtables', 'rlistings', 'flextable' and 'huxtable'. Anything that paper
+    'rtables', 'rlistings', 'flextable', 'huxtable', 'knitr', 'kableExtra',
+    'tinytable', 'table1', 'xtable' and others. Anything that paper
     cannot show is named in a warning. Also reads the tables of a finished
     file back into data frames, to check them against the data. The pages are
     written by 'tabular', without 'Microsoft Office' or 'Java'.
@@ -20,23 +21,36 @@ Depends:
     R (>= 4.3.0)
 Imports:
     cli,
+    commonmark,
     gt (>= 1.4.0),
+    juicyjuice,
     rlang,
     tabular (>= 0.3.2.9000),
     xml2
 Suggests:
+    arsenal,
     flextable (>= 0.10.5),
+    formattable,
     formatters (>= 0.5.13),
     gtsummary (>= 2.7.0),
+    htmlTable,
     huxtable (>= 6.0.2),
+    kableExtra,
+    knitr (>= 1.53),
+    modelsummary,
     officer (>= 0.7.9),
     pdftools (>= 3.4.0),
     rlistings (>= 0.2.13),
     rsvg,
     rtables (>= 0.6.17),
+    table1 (>= 1.5.1),
+    tableone,
+    tables (>= 0.9.36),
     testthat (>= 3.0.0),
     tfrmt (>= 0.4.0),
-    withr
+    tinytable (>= 0.20.0),
+    withr,
+    xtable (>= 1.8-8)
 Remotes:
     vthanik/tabular
 Config/testthat/edition: 3

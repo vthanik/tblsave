@@ -212,6 +212,11 @@
 
 # Properties that place a table on a web page and mean nothing on paper.
 .css_web <- c(
+  "-moz-box-sizing",
+  "-webkit-box-sizing",
+  "-webkit-overflow-scrolling",
+  "empty-cells",
+  "pointer-events",
   "-moz-osx-font-smoothing",
   "-webkit-font-smoothing",
   "-ms-writing-mode",
@@ -413,6 +418,8 @@
       out[[sub("-", "_", name)]] <- .css_length(low, out$font_size)
     } else if (
       !name %in% c("color", "font-size", .css_web) &&
+        # A browser's own spelling of a setting that stands beside it.
+        !grepl("^-(webkit|moz|ms|o)-", name) &&
         !grepl("^border-(top|right|bottom|left)-(style|width|color)$", name)
     ) {
       keep <- low %in% c("none", "normal", "auto", "0", "0px")

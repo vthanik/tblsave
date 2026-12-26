@@ -1,4 +1,4 @@
-# html_prepare.R: bring the HTML of huxtable and flextable into the form that
+# html_prepare.R: bring the HTML of other packages into the form that
 # .read_html_table() reads: every look in a `style` attribute.
 
 # Write the rules of <style> blocks into the elements they name. Only rules
@@ -28,13 +28,15 @@
 }
 
 # A cell whose only content is one <p> or <div> takes over the look of that
-# block, as both packages put alignment, padding and rotation there.
+# block, where packages put alignment, padding and rotation. A box with a line
+# below is a spanner, which .read_html_table() reads.
 .fold_blocks <- function(doc) {
   cells <- xml2::xml_find_all(
     doc,
     paste0(
       "//table//*[(self::td or self::th) and count(*) = 1",
-      " and (p or div) and not(text()[normalize-space()])]"
+      " and (p or div[not(contains(@style, 'border-bottom'))])",
+      " and not(text()[normalize-space()])]"
     )
   )
   if (length(cells) == 0L) {

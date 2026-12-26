@@ -8,8 +8,10 @@ as_tabular(x)
 }
 \arguments{
 \item{x}{\emph{The table.} \verb{<table>: required}. A table made
-with gt, gtsummary, tfrmt, rtables, rlistings, flextable or huxtable. A gt
-group, or an rtables table with \code{page_by} splits, gives a list of tables.
+with gt, gtsummary, tfrmt, rtables, rlistings, flextable, huxtable, kable,
+kableExtra, tinytable, modelsummary, table1, formattable, xtable,
+htmlTable, tables, arsenal or tableone. A gt group, or an rtables table
+with \code{page_by} splits, gives a list of tables.
 A data frame is passed to \code{\link[tabular:tabular]{tabular::tabular()}}.}
 }
 \value{
@@ -36,6 +38,19 @@ default, is saved in Arial, because a file has no system font.
 \strong{Default looks.} rtables and rlistings objects hold no fonts or colours.
 They are saved in Arial 9 with bold headers and thin lines. A huxtable
 without a font is saved in Arial too.
+
+\strong{kable.} A table made with \code{format = "html"} or as Markdown is read. A
+plain kable gets thin grey lines, and one with kableExtra themes gets the
+colours and lines of kableExtra's own style sheets.
+
+\strong{xtable.} The lines are those of its LaTeX tables: above and below the
+heading, and below the last row. \code{options(xtable.hline.after = )} and bars
+in \code{align} are followed.
+
+\strong{HTML.} Tables of tinytable, modelsummary, table1, htmlTable, formattable
+and tables are read from the HTML they write, and so is a table in
+\code{htmltools::HTML()}. Nothing is downloaded, so a style sheet or picture on
+the internet has no effect.
 
 \strong{Column widths.} A set width grows when a word does not fit in it.
 

@@ -1,14 +1,12 @@
-# Every push and pull request, and each Monday against the development
-# versions of the packages that make the tables: a new style there fails
-# tests/testthat/test-known_styles.R before a release brings it to users.
+# Each Monday, check against the development versions of the packages that make
+# the tables. A new style there fails tests/testthat/test-known_styles.R before
+# a release brings it to users.
 on:
-  push:
-    branches: main
-  pull_request:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
 
-name: check
+name: upstream
 
 permissions:
   contents: read
@@ -30,5 +28,8 @@ jobs:
           needs: check
           extra-packages: >-
             any::rcmdcheck
-            ${{ github.event_name == 'schedule' && 'rstudio/gt davidgohel/flextable hughjonesd/huxtable insightsengineering/rtables' || '' }}
+            rstudio/gt
+            davidgohel/flextable
+            hughjonesd/huxtable
+            insightsengineering/rtables
       - uses: r-lib/actions/check-r-package@v2

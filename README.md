@@ -1,28 +1,42 @@
+
+
+<!-- README.md is generated from README.qmd. Please edit that file -->
+
 # tblsave
+
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/vthanik/tblsave/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/vthanik/tblsave/actions/workflows/R-CMD-check.yaml) [![Codecov test coverage](https://codecov.io/gh/vthanik/tblsave/graph/badge.svg)](https://app.codecov.io/gh/vthanik/tblsave) [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) <!-- badges: end -->
 
 `tblsave` saves a table you made with another R package as a Word (`.docx`), RTF or PDF file, and the file looks like the table you made. Colours, borders, fonts, merged cells, alignment, spanning headers and notes are kept.
 
 ## Why
 
-On gt 1.4.0 we made one cell red, bold and underlined, with a yellow fill and a blue border, and saved it with gt's own `gtsave()`. The RTF file had none of the five. The Word file kept the red, the bold and the yellow, lost the underline, and drew the border in grey. `tblsave()` keeps all five in all three formats.
+On gt 1.4.0 we made one cell red, bold and underlined, with a yellow fill and a blue border, and saved it with gt’s own `gtsave()`. The RTF file had none of the five. The Word file kept the red, the bold and the yellow, lost the underline, and drew the border in grey. `tblsave()` keeps all five in all three formats.
 
-## Install
+## Installation
 
-```r
+`tblsave` is not on CRAN yet. Install the development version from GitHub:
+
+``` r
 # install.packages("pak")
 pak::pak("vthanik/tblsave")
+# or
+remotes::install_github("vthanik/tblsave")
 ```
+
+Both also install the development version of [tabular](https://github.com/vthanik/tabular), which writes the pages.
 
 ## Which tables
 
 | Made with | Note |
-|---|---|
-| gt, gtsummary, tfrmt | |
+|----|----|
+| gt, gtsummary, tfrmt |  |
 | rtables, rlistings | They hold no fonts or colours; you get Arial 9 and thin lines |
-| flextable, huxtable | |
+| flextable, huxtable |  |
 | kable, kableExtra | Use `format = "html"` or Markdown, not LaTeX |
-| tinytable, modelsummary | |
-| table1, tables, htmlTable | |
+| tinytable, modelsummary |  |
+| table1, tables, htmlTable |  |
 | formattable | A bar behind a number becomes a colour behind its text |
 | xtable | With the lines of its LaTeX tables |
 | tableone | As `print()` shows it |
@@ -38,7 +52,7 @@ RTF and DOCX need nothing else. PDF needs Typst, which comes with [Quarto](https
 
 ## Save a table
 
-```r
+``` r
 library(gt)
 library(tblsave)
 
@@ -57,13 +71,13 @@ The end of the file name picks the format. Change `.rtf` to `.docx` or `.pdf` fo
 
 To put several tables in one file, give a list. Each table starts on a new page:
 
-```r
+``` r
 tblsave(list(demography, gt(head(mtcars))), "tables.docx", orientation = "landscape")
 ```
 
 To change the pages first, turn the table into a `tabular` table. This one splits a wide table over two sets of columns:
 
-```r
+``` r
 as_tabular(demography) |>
   tabular::paginate(panels = 2) |>
   tabular::emit("table-1.pdf")
@@ -73,7 +87,7 @@ as_tabular(demography) |>
 
 `read_tables()` gives you the tables of a finished RTF, DOCX or PDF file as data frames, so that a program can compare what was printed with your data:
 
-```r
+``` r
 tables <- read_tables("table-1.rtf")
 tables[[1]]
 ```
@@ -86,16 +100,16 @@ RTF and DOCX files hold real cells, so they can be trusted. PDF files do not: th
 
 Some things have no place on paper, such as a table with a search box. `tblsave()` still saves the file and names each of them in a warning. If a file with something missing is no use to you, ask for an error instead:
 
-```r
+``` r
 tblsave(demography, "table-1.rtf", strict = TRUE)
 ```
 
 ## How it compares
 
-We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package's own function and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
+We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package’s own function and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
 
 | Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
-|---|---|---|---|---|
+|----|----|----|----|----|
 | gt 1.4.0 | 11 of 18 | 18 of 18 | 5 of 18 | 18 of 18 |
 | flextable 0.10.5 | 21 of 21 | 21 of 21 | 20 of 21 | 21 of 21 |
 | huxtable 6.0.2 | 15 of 17 | 17 of 17 | 16 of 17 | 17 of 17 |
@@ -105,7 +119,7 @@ So the gain is large for gt and small for the other two. If you use flextable an
 Time to save 1,000 rows and 6 columns on a Mac mini M4:
 
 | Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
-|---|---|---|---|---|
+|----|----|----|----|----|
 | gt | 18.4 s | 2.0 s | 2.3 s | 1.8 s |
 | flextable | 5.9 s | 9.5 s | 0.8 s | 9.5 s |
 | huxtable | 10.5 s | 1.6 s | under 0.1 s | 1.5 s |
@@ -118,7 +132,7 @@ The others also do things that `tblsave` does not. flextable and huxtable write 
 - rtables and rlistings tables hold no fonts or colours. They are saved in Arial 9 with bold headers and thin lines.
 - A listing prints a repeated key once, not again at the top of the next page.
 - Lines under two neighbouring spanning headers touch. gt leaves a small gap between them.
-- A table that asks for "the system's own font", as gt does by default, is saved in Arial.
+- A table that asks for “the system’s own font”, as gt does by default, is saved in Arial.
 - `read_tables()` cannot read scanned pages or old `.doc` files, and says so.
 - Pictures from the internet are not downloaded. Use a picture file on your computer.
 - The result was compared by a program with the HTML that gt, flextable and huxtable write, and by eye in PDF. It has not been checked in Microsoft Word yet, so please open an issue if Word shows something else.

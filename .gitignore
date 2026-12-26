@@ -9,3 +9,6 @@ vignettes/.quarto/
 vignettes/articles/.quarto/
 vignettes/articles/*_files/
 vignettes/articles/*.html
+CLAUDE.local.md
+.claude/
+.quarto/

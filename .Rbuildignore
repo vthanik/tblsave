@@ -9,3 +9,9 @@
 ^docs$
 ^pkgdown$
 ^vignettes$
+^CLAUDE\.local\.md$
+^\.claude$
+^air\.toml$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^CITATION\.cff$

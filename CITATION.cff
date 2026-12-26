@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use tblsave, please cite it as below."
+type: software
+title: "tblsave: Save Tables from Other Packages to 'RTF', 'DOCX' and 'PDF'"
+version: 0.0.0.9000
+abstract: >-
+  Saves a finished table made with another R package as an RTF, DOCX or PDF
+  file and keeps its look: colours, borders, fonts, merged cells, alignment,
+  spanning headers and notes. Also reads the tables of a finished file back
+  into data frames.
+authors:
+  - family-names: Thanikachalam
+    given-names: Vignesh
+    email: about.vignesh@gmail.com
+repository-code: "https://github.com/vthanik/tblsave"
+url: "https://vthanik.github.io/tblsave/"
+license: MIT

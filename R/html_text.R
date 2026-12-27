@@ -64,6 +64,16 @@
       if (tag %in% c("comment", "script", "style", "title", "template")) {
         next
       }
+      # KaTeX puts a drawing of the formula beside the formula itself.
+      if (grepl("\\bkatex-html\\b", xml2::xml_attr(child, "class"))) {
+        next
+      }
+      if (tag == "math") {
+        .lose("approximated", "a formula, written on one line")
+        line <- .parse_html(paste0("<p>", .math_html(child), "</p>"))
+        walk(xml2::xml_find_first(line, "//p"), at, script, link)
+        next
+      }
       if (tag == "br") {
         add("\n", at, NULL, NULL)
         next
@@ -170,6 +180,89 @@
   }
   walk(node, look, NULL, NULL)
   .finish_pieces(pieces, look, styles)
+}
+
+# A MathML element as one line of HTML: a fraction as a/b, a root with its
+# sign, limits and exponents lowered and raised.
+.math_html <- function(node) {
+  tag <- xml2::xml_name(node)
+  text <- trimws(gsub("[\u2061-\u2064]", "", xml2::xml_text(node)))
+  safe <- gsub(
+    "<",
+    "&lt;",
+    gsub("&", "&amp;", text, fixed = TRUE),
+    fixed = TRUE
+  )
+  if (tag == "mi") {
+    plain <- nchar(text) != 1L ||
+      identical(xml2::xml_attr(node, "mathvariant"), "normal")
+    return(if (plain) safe else paste0("<i>", safe, "</i>"))
+  }
+  if (tag %in% c("mn", "mo", "mtext", "ms")) {
+    return(safe)
+  }
+  parts <- xml2::xml_children(node)
+  parts <- parts[!grepl("^annotation", xml2::xml_name(parts))]
+  html <- vapply(as.list(parts), .math_html, "")
+  # Whatever has more than one term needs brackets under a line or a root.
+  whole <- \(x) {
+    if (grepl("[ /]", gsub("<[^>]*>", "", x))) paste0("(", x, ")") else x
+  }
+  low <- \(x) paste0("<sub>", x, "</sub>")
+  high <- \(x) paste0("<sup>", x, "</sup>")
+  if (tag == "mover" && isTRUE(html[[2L]] %in% names(.math_accents))) {
+    # The mark goes onto the last letter, inside its tag.
+    mark <- paste0("\\1", .math_accents[[html[[2L]]]], "\\2")
+    return(sub("([^<>])((</[a-z]+>)*)$", mark, html[[1L]]))
+  }
+  switch(
+    tag,
+    mfrac = paste0(" ", whole(html[[1L]]), "/", whole(html[[2L]]), " "),
+    msqrt = paste0(" \u221a", whole(.math_row(parts, html)), " "),
+    mroot = paste0(" ", high(html[[2L]]), "\u221a", whole(html[[1L]]), " "),
+    msub = ,
+    munder = paste0(html[[1L]], low(html[[2L]])),
+    msup = ,
+    mover = paste0(html[[1L]], high(html[[2L]])),
+    msubsup = ,
+    munderover = paste0(html[[1L]], low(html[[2L]]), high(html[[3L]])),
+    mtr = paste(html, collapse = ", "),
+    mtable = paste(html, collapse = "; "),
+    mspace = " ",
+    .math_row(parts, html)
+  )
+}
+
+.math_accents <- c(
+  "\u02c9" = "\u0304",
+  "\u00af" = "\u0304",
+  "^" = "\u0302",
+  "\u02c6" = "\u0302",
+  "~" = "\u0303",
+  "\u02dc" = "\u0303",
+  "\u02d9" = "\u0307",
+  "\u00a8" = "\u0308",
+  "\u20d7" = "\u20d7"
+)
+
+# Terms side by side, with a space around an operator between two of them and
+# around a sum. A minus in front of a term stays with it.
+.math_row <- function(parts, html) {
+  text <- trimws(xml2::xml_text(parts))
+  sign <- xml2::xml_name(parts) == "mo" &
+    grepl(
+      "^[-+=<>~\u00b1\u00b7\u00d7\u2190-\u21ff\u2208-\u220d\u2212\u2213\u2217\u2223-\u222a\u223c-\u22ff]$",
+      text
+    )
+  open <- c(
+    TRUE,
+    sign[-length(sign)] | grepl("^[(\\[{|,]$", text[-length(text)])
+  )
+  between <- sign & !open[seq_along(sign)]
+  sum <- grepl("^[\u220f-\u2211\u222b-\u2233]", text)
+  spaced <- between | sum
+  html[spaced] <- paste0(" ", html[spaced], " ")
+  trimws(gsub(" +", " ", paste(html, collapse = "")))
 }
 
 .is_hidden <- function(look) isTRUE(look$clear) || isTRUE(look$hidden)
@@ -302,7 +395,7 @@
   own <- character()
   if (!is.na(inner)) {
     own <- .css_parse(xml2::xml_attr(inner, "style"))
-    look <- .css_look(own, look)
+    look <- .css_look(.tag_css(xml2::xml_name(inner), own), look)
   }
   if (.is_hidden(look)) {
     return("")
@@ -413,9 +506,6 @@
 
 # Web and mail addresses, and places in the file. Anything else is text.
 .safe_link <- function(href) {
-  if (is.na(href)) {
-    return(NULL)
-  }
   if (grepl("^(https?://|mailto:|#.)", href, ignore.case = TRUE)) {
     return(href)
   }

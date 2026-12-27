@@ -37,6 +37,8 @@ test_that("raised and lowered text and links are kept", {
     lapply(x$value, `[[`, "script"),
     list(NULL, "sub", NULL, "super", NULL, "super")
   )
+  x <- pieces("a<span style='vertical-align: -2px'>b</span>")
+  expect_identical(x$value[[2]]$script, "sub")
   x <- pieces("<a href='https://example.org'>go</a>")
   expect_identical(x$value[[1]]$link, "https://example.org")
   expect_identical(x$styles$color, "#0000EE")
@@ -306,4 +308,78 @@ test_that("a bar in percent is drawn on its track with its label (#3)", {
     ],
     c(0, 1, 0)
   )
+})
+
+test_that("a formula is written on one line, once (#5)", {
+  # As gt hands it over: MathML, its LaTeX source, and a drawing in HTML.
+  katex <- function(math) {
+    paste0(
+      "<span class='katex'><span class='katex-mathml'><math><semantics>",
+      "<mrow>%s</mrow><annotation encoding='application/x-tex'>\\source</annotation>",
+      "</semantics></math></span><span class='katex-html' aria-hidden='true'>",
+      "drawn</span></span>"
+    ) |>
+      sprintf(math)
+  }
+  mean <- paste0(
+    "<mover accent='true'><mi>x</mi><mo>\u02c9</mo></mover><mo>=</mo>",
+    "<mfrac><mn>1</mn><mi>n</mi></mfrac>",
+    "<munderover><mo>\u2211</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>",
+    "<mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub>"
+  )
+  x <- pieces(katex(mean))
+  expect_identical(
+    paste(texts(x), collapse = ""),
+    "x\u0304 = 1/n \u2211i = 1n xi"
+  )
+  marked <- function(x, how) {
+    has <- vapply(x$value, \(p) identical(p$script, how), NA)
+    paste(texts(x)[has], collapse = "")
+  }
+  expect_identical(marked(x, "sub"), "i = 1i")
+  expect_identical(marked(x, "super"), "n")
+  expect_match(x$losses, "formula")
+
+  one <- function(math) paste(texts(pieces(katex(math))), collapse = "")
+  # What a fraction or a root covers stays together.
+  expect_identical(
+    one(paste0(
+      "<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac>",
+      "<msqrt><mi>n</mi></msqrt><mroot><mi>y</mi><mn>3</mn></mroot>"
+    )),
+    "(a + b)/2 \u221an 3\u221ay"
+  )
+  x <- pieces(katex(
+    "<msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup><mo>&lt;</mo><mn>5</mn>"
+  ))
+  expect_identical(marked(x, "sub"), "j")
+  expect_identical(marked(x, "super"), "2")
+  expect_identical(paste(texts(x), collapse = ""), "sj2 < 5")
+  expect_identical(
+    pieces(katex(paste0(
+      "<mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr>",
+      "<mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable>"
+    )))$value,
+    "1, 2; 3, 4"
+  )
+})
+
+test_that("a bar places its label as the web page does (#3)", {
+  label <- function(css, text = "<b>9%</b>") {
+    bar <- xml2::xml_find_first(
+      .parse_html(sprintf("<div style='%s'>%s</div>", css, text)),
+      "//div"
+    )
+    .bar_label(bar, .css_parse(css), .root_look(), "9%", 60, 12)
+  }
+  expect_match(label("color: red"), "x='0'.*text-anchor='start'.*bold")
+  expect_match(label("text-align: right"), "x='60'.*text-anchor='end'")
+  expect_match(label("text-align: center"), "x='30'.*text-anchor='middle'")
+  expect_identical(label("color: red", "<i style='opacity: 0'>9%</i>"), "")
+})
+
+test_that("a coloured box without rsvg is named as lost (#3)", {
+  local_mocked_bindings(is_installed = \(...) FALSE, .package = "rlang")
+  x <- pieces("<div style='height: 9px; width: 9px; background: red'></div>")
+  expect_match(x$losses, "install the rsvg package")
 })

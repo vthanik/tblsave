@@ -161,3 +161,19 @@ test_that("a Word field and an equation are reported", {
     class = "tblsave_warning_loss"
   )
 })
+
+test_that("an equation prints as its source, not as NA (#5)", {
+  skip_without_flextable()
+  first <- function(...) {
+    tab <- flextable::compose(
+      flex(),
+      i = 1,
+      j = 1,
+      value = flextable::as_paragraph("a ", ...)
+    )
+    expect_warning(out <- as_tabular(tab), class = "tblsave_warning_loss")
+    trimws(tabular::as_grid(out)@pages[[1]]$cells_text[[1, 1]])
+  }
+  expect_identical(first(flextable::as_equation("E = mc^2")), "a E = mc^2")
+  expect_identical(first(flextable::as_word_field("PAGE")), "a")
+})

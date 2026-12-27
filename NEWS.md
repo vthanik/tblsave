@@ -16,6 +16,8 @@
 
 * `tblsave()` keeps an indent that gt gives in percent, the lines that tidytlg draws around its title and notes, and the thin row of a gt group without a label.
 
+* `tblsave()` writes a formula of a gt table on one line, with its letters raised and lowered, where it used to print the formula three times over. An equation of a flextable prints as its source text, not as `NA` (#5).
+
 * `as_tabular()` turns such a table into a tabular table, to change its pages before saving.
 
 * The website shows each kind of table next to its saved page.

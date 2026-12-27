@@ -12,6 +12,13 @@
 #' cannot show, such as an interactive table, and everything that is close
 #' but not the same.
 #'
+#' **A wide table is made to fit.** Paper does not scroll, so a table wider
+#' than the page is made smaller. If its text would fall below 8 points, the
+#' columns are split over pages instead, with the first column on each. The
+#' warning says which. `orientation = "landscape"` gives more room, and
+#' [`as_tabular()`] keeps the full size, for you to split with
+#' [`tabular::paginate()`].
+#'
 #' **PDF files** are made by Typst, or by LaTeX when Typst is not installed.
 #' See [`tabular::check_setup()`].
 #'
@@ -90,7 +97,9 @@ tblsave <- function(x, file, orientation = NULL, strict = FALSE) {
     )
   }
   out <- .collect(
-    if (many) lapply(x, .to_tabular, call = call) else .to_tabular(x, call)
+    if (many) lapply(x, .to_tabular, call = call) else .to_tabular(x, call),
+    fit = TRUE,
+    orientation = orientation
   )
   .report_losses(out$losses, strict, call)
   tables <- out$value

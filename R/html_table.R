@@ -254,6 +254,13 @@
 # Build the table from what .read_html_table() returned. `width` is the CSS
 # width of the table; `inside` the width between the margins, in inches.
 .finish <- function(args, table, width, inside = NULL) {
+  if (!is.null(the$orientation)) {
+    inside <- NULL
+  }
+  .fit(args, \(args) .lay_out(args, table, width, inside))
+}
+
+.lay_out <- function(args, table, width, inside) {
   share <- args$styles$indent_share
   args$styles$indent_share <- NULL
   spec <- do.call(tabular::new_tabular, args)
@@ -267,7 +274,7 @@
     "",
     USE.NAMES = FALSE
   )
-  inside <- inside %||% .inside(spec)
+  inside <- inside %||% .inside(spec@preset)
   whole <- .css_length(width, inside * 72)
   if (!all(is.na(cols))) {
     if (is.na(whole)) {
@@ -331,8 +338,7 @@
 }
 
 # The width between the margins of the page a table will be printed on.
-.inside <- function(spec) {
-  page <- spec@preset
+.inside <- function(page) {
   paper <- list(letter = c(8.5, 11), a4 = c(8.27, 11.69))[[page@paper_size]]
   side <- if (page@orientation == "landscape") paper[[2L]] else paper[[1L]]
   side - sum(rep_len(page@margins, 4L)[c(2L, 4L)])

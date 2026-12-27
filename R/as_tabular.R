@@ -115,7 +115,24 @@ as_tabular <- function(x) {
       "the look set with r2rtf; its own `write_rtf()` keeps it"
     )
   }
-  tabular::tabular(x)
+  spec <- tabular::tabular(x)
+  if (!is.null(the$orientation)) {
+    spec <- tabular::preset(spec, orientation = the$orientation)
+  }
+  page <- suppressWarnings(
+    tabular::as_grid(spec)@metadata$preset,
+    classes = "tabular_warning_layout"
+  )
+  size <- page@font_size
+  .fit_scaled(
+    \(scale) {
+      if (scale == 1) {
+        return(spec)
+      }
+      tabular::preset(spec, font_size = round(size * scale, 2))
+    },
+    size
+  )
 }
 
 #' @export

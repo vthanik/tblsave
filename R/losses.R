@@ -5,6 +5,9 @@
 
 the <- new.env(parent = emptyenv())
 the$losses <- NULL
+# Set by tblsave() for one conversion: make wide tables fit, on which page.
+the$fit <- FALSE
+the$orientation <- NULL
 
 # `kind` is "dropped" or "approximated"; `what` names it for the user.
 .lose <- function(kind, what) {
@@ -13,9 +16,11 @@ the$losses <- NULL
 }
 
 # Evaluate `code` and return its value with the notes it made, each once.
-.collect <- function(code) {
-  outer <- the$losses
-  on.exit(the$losses <- outer)
+.collect <- function(code, fit = FALSE, orientation = NULL) {
+  outer <- mget(c("losses", "fit", "orientation"), envir = the)
+  on.exit(list2env(outer, envir = the))
+  the$fit <- fit
+  the$orientation <- orientation
   the$losses <- data.frame(kind = character(), what = character())
   value <- force(code)
   list(value = value, losses = unique(the$losses))

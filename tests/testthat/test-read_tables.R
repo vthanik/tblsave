@@ -562,3 +562,10 @@ test_that("a DOCX that lies about its size is an error", {
   writeBin(bytes, file)
   expect_error(read_tables(file), class = "tblsave_error_read")
 })
+
+test_that("an RTF file whose rows have no cells has no tables", {
+  file <- withr::local_tempfile(fileext = ".rtf")
+  writeLines("{\\rtf1 \\trowd\\row}", file)
+  expect_message(tables <- read_tables(file), "no tables")
+  expect_length(tables, 0L)
+})

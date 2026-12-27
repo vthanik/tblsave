@@ -37,6 +37,13 @@ notes are saved as they are. Each package's own colours reach the page.
 cannot show, such as an interactive table, and everything that is close
 but not the same.
 
+\strong{A wide table is made to fit.} Paper does not scroll, so a table wider
+than the page is made smaller. If its text would fall below 8 points, the
+columns are split over pages instead, with the first column on each. The
+warning says which. \code{orientation = "landscape"} gives more room, and
+\code{\link[=as_tabular]{as_tabular()}} keeps the full size, for you to split with
+\code{\link[tabular:paginate]{tabular::paginate()}}.
+
 \strong{PDF files} are made by Typst, or by LaTeX when Typst is not installed.
 See \code{\link[tabular:check_setup]{tabular::check_setup()}}.
 }

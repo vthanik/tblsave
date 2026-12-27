@@ -248,7 +248,7 @@
     )
   }
   title_style <- styles$id(list(align = "left", bold = TRUE))
-  tabular::new_tabular(
+  .fit(list(
     body = part(body),
     header = part(head),
     titles = list(text = titles, style = rep(title_style, length(titles))),
@@ -257,5 +257,5 @@
     keep = label,
     font_family = "Arial",
     font_size = 9
-  )
+  ))
 }

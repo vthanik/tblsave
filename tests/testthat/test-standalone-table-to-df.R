@@ -100,6 +100,7 @@ test_that("a look in pieces is read piece by piece", {
       b = gt::md("**One**<br>two"),
       c = gt::html("<span style='color:#00F;font-size:50%'>x</span>")
     ) |>
+    gt::tab_source_note(gt::html("<span style='font-size:small'>n</span>")) |>
     gt::tab_options(table.font.size = gt::px(20)) |>
     table_to_df()
   cells <- part(df, "cells")
@@ -108,6 +109,8 @@ test_that("a look in pieces is read piece by piece", {
   expect_identical(head$mixed, c(FALSE, TRUE, FALSE))
   expect_identical(head$font_size, c("20px", "20px", "10px"))
   expect_identical(head$color[[3]], "#00F")
+  note <- cells[cells$part == "source_note", ]
+  expect_identical(c(note$font_size, note$align), c("13px", "left"))
 })
 
 test_that("a hidden header is still read, and a table without rows works", {

@@ -374,7 +374,7 @@ table_to_df <- function(x, ...) {
 # then what the tags inside add. Where pieces of the text differ, the cell keeps
 # its own value and `mixed` is TRUE.
 .ttd_style <- function(node, above) {
-  css <- c("font-size" = "16px")
+  css <- c("font-size" = "16px", "text-align" = "left")
   for (box in above) {
     one <- .ttd_css(box)
     one <- one[names(one) %in% c(.ttd_inherited, "background-color")]
@@ -425,10 +425,26 @@ table_to_df <- function(x, ...) {
   strike = c("text-decoration" = "line-through")
 )
 
+# The sizes browsers give to the size words of CSS.
+.ttd_sizes <- c(
+  "xx-small" = "9px",
+  "x-small" = "10px",
+  small = "13px",
+  medium = "16px",
+  large = "18px",
+  "x-large" = "24px",
+  "xx-large" = "32px",
+  smaller = "83.33%",
+  larger = "120%"
+)
+
 .ttd_merge <- function(css, one) {
   one <- one[!one %in% "inherit"]
   one <- one[!(names(one) == "background-color" & one %in% "transparent")]
   size <- one["font-size"]
+  if (size %in% names(.ttd_sizes)) {
+    one["font-size"] <- size <- .ttd_sizes[[size]]
+  }
   if (grepl("^[0-9.]+(%|em)$", size)) {
     share <- .ttd_number(size) / if (grepl("%$", size)) 100 else 1
     now <- css[["font-size"]]

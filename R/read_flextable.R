@@ -8,6 +8,7 @@
 .to_tabular.flextable <- function(x, call) {
   .need("flextable", "0.10.5", call)
   .flex_losses(x)
+  x <- .flex_equations(x)
   html <- as.character(flextable::htmltools_value(x, ft.shadow = FALSE))
   doc <- .fold_blocks(.inline_classes(.parse_html(html)))
   table <- xml2::xml_find_first(doc, "//table")
@@ -54,8 +55,24 @@
         .lose("dropped", "a Word field, such as an automatic page number")
       }
       if (any(!is.na(piece$eq_data))) {
-        .lose("dropped", "an equation")
+        .lose("approximated", "an equation, saved as its source text")
       }
     }
   }
+}
+
+# Without the equatags package flextable writes "NA" for an equation.
+.flex_equations <- function(x) {
+  for (part in c("header", "body", "footer")) {
+    data <- x[[part]]$content$data
+    for (k in seq_along(data)) {
+      at <- which(!is.na(data[[k]]$eq_data))
+      if (length(at) > 0L) {
+        data[[k]]$txt[at] <- data[[k]]$eq_data[at]
+        data[[k]]$eq_data[at] <- NA_character_
+      }
+    }
+    x[[part]]$content$data <- data
+  }
+  x
 }

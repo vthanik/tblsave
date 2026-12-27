@@ -79,3 +79,12 @@ test_that("pages can be changed before saving", {
     tabular::paginate(panels = 2)
   expect_identical(tabular::as_grid(spec)@metadata$total_panels, 2L)
 })
+
+test_that("a plot is refused with the way to save it", {
+  plot <- structure(list(), class = c("gtable", "gTree", "grob", "gDesc"))
+  expect_error(
+    as_tabular(plot),
+    "tabular::figure",
+    class = "tblsave_error_input"
+  )
+})

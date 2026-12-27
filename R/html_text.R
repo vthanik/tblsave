@@ -22,7 +22,8 @@
 
 # `node` is a cell with elements inside; `look` its own look. A plain
 # string comes back when nothing in it differs from the cell.
-.html_pieces <- function(node, look, styles) {
+# `room` is the width in points that 100% stands for.
+.html_pieces <- function(node, look, styles, room = 72) {
   pieces <- list()
   add <- function(text, at, script, link) {
     pieces[[length(pieces) + 1L]] <<- list(
@@ -32,11 +33,25 @@
       link = link
     )
   }
-  walk <- function(node, at, script, link) {
+  edge <- function(side, need = "") {
+    pieces[[length(pieces) + 1L]] <<- list(edge = side, need = need)
+  }
+  # `row` is TRUE for the children of a flex box, which stand side by side.
+  walk <- function(node, at, script, link, row = FALSE) {
+    start <- length(pieces)
     for (child in xml2::xml_contents(node)) {
       type <- xml2::xml_type(child)
       if (type %in% c("text", "cdata")) {
         text <- .css_case(xml2::xml_text(child), at$transform)
+        if (.is_hidden(at)) {
+          text <- .blank(text, look$align)
+          pieces[[length(pieces) + 1L]] <<- list(
+            text = text,
+            look = look,
+            blank = TRUE
+          )
+          next
+        }
         add(
           if (isTRUE(at$pre)) text else gsub("[ \t\r\n\f]+", " ", text),
           at,
@@ -49,8 +64,22 @@
       if (tag %in% c("comment", "script", "style", "title", "template")) {
         next
       }
+      # KaTeX puts a drawing of the formula beside the formula itself.
+      if (grepl("\\bkatex-html\\b", xml2::xml_attr(child, "class"))) {
+        next
+      }
+      if (tag == "math") {
+        .lose("approximated", "a formula, written on one line")
+        line <- .parse_html(paste0("<p>", .math_html(child), "</p>"))
+        walk(xml2::xml_find_first(line, "//p"), at, script, link)
+        next
+      }
       if (tag == "br") {
         add("\n", at, NULL, NULL)
+        next
+      }
+      css <- .css_parse(xml2::xml_attr(child, "style"))
+      if (identical(unname(css["display"]), "none")) {
         next
       }
       if (tag %in% c("img", "svg")) {
@@ -81,7 +110,25 @@
       if (tag == "a" && is.na(xml2::xml_attr(child, "href"))) {
         tag <- "span"
       }
-      css <- .css_parse(xml2::xml_attr(child, "style"))
+      hover <- xml2::xml_attr(child, "title")
+      if (!hover %in% c(NA, "", trimws(xml2::xml_text(child)))) {
+        .lose("dropped", "text that shows under the mouse pointer")
+      }
+      float <- tolower(css["float"]) %in% c("left", "right")
+      place <- .css_place(tag, css, row || float)
+      before <- length(pieces)
+      box <- .html_box(child, css, at, look, room)
+      if (!is.null(box)) {
+        if (place == "block") {
+          add("\r", at, NULL, NULL)
+        }
+        pieces[[length(pieces) + 1L]] <<- box
+        add(if (place == "block") "\r" else " ", at, NULL, NULL)
+        if (identical(unname(css["float"]), "left")) {
+          pieces <<- .to_front(pieces, start, before)
+        }
+        next
+      }
       inside <- .css_look(.tag_css(tag, css), at)
       raise <- if ("vertical-align" %in% names(css)) {
         .css_raise(css[["vertical-align"]])
@@ -92,9 +139,14 @@
       } else {
         link
       }
-      block <- tag %in% .block_tags
+      block <- place == "block"
       if (block) {
         add("\r", at, NULL, NULL)
+      } else if (place == "box") {
+        if (row && before > start) {
+          add(" ", at, NULL, NULL)
+        }
+        edge("in")
       }
       if (tag == "li") {
         ordered <- identical(xml2::xml_name(xml2::xml_parent(child)), "ol")
@@ -112,14 +164,282 @@
           NULL
         )
       }
-      walk(child, inside, mark, to)
+      walk(child, inside, mark, to, .is_flex_row(css))
       if (block) {
         add("\r", at, NULL, NULL)
+      } else if (place == "box") {
+        edge("out", css)
+        if (float) {
+          add(" ", at, NULL, NULL)
+        }
+        if (identical(unname(css["float"]), "left")) {
+          pieces <<- .to_front(pieces, start, before)
+        }
       }
     }
   }
   walk(node, look, NULL, NULL)
   .finish_pieces(pieces, look, styles)
+}
+
+# A MathML element as one line of HTML: a fraction as a/b, a root with its
+# sign, limits and exponents lowered and raised.
+.math_html <- function(node) {
+  tag <- xml2::xml_name(node)
+  text <- trimws(gsub("[\u2061-\u2064]", "", xml2::xml_text(node)))
+  safe <- gsub(
+    "<",
+    "&lt;",
+    gsub("&", "&amp;", text, fixed = TRUE),
+    fixed = TRUE
+  )
+  if (tag == "mi") {
+    plain <- nchar(text) != 1L ||
+      identical(xml2::xml_attr(node, "mathvariant"), "normal")
+    return(if (plain) safe else paste0("<i>", safe, "</i>"))
+  }
+  if (tag %in% c("mn", "mo", "mtext", "ms")) {
+    return(safe)
+  }
+  parts <- xml2::xml_children(node)
+  parts <- parts[!grepl("^annotation", xml2::xml_name(parts))]
+  html <- vapply(as.list(parts), .math_html, "")
+  # Whatever has more than one term needs brackets under a line or a root.
+  whole <- \(x) {
+    if (grepl("[ /]", gsub("<[^>]*>", "", x))) paste0("(", x, ")") else x
+  }
+  low <- \(x) paste0("<sub>", x, "</sub>")
+  high <- \(x) paste0("<sup>", x, "</sup>")
+  if (tag == "mover" && isTRUE(html[[2L]] %in% names(.math_accents))) {
+    # The mark goes onto the last letter, inside its tag.
+    mark <- paste0("\\1", .math_accents[[html[[2L]]]], "\\2")
+    return(sub("([^<>])((</[a-z]+>)*)$", mark, html[[1L]]))
+  }
+  switch(
+    tag,
+    mfrac = paste0(" ", whole(html[[1L]]), "/", whole(html[[2L]]), " "),
+    msqrt = paste0(" \u221a", whole(.math_row(parts, html)), " "),
+    mroot = paste0(" ", high(html[[2L]]), "\u221a", whole(html[[1L]]), " "),
+    msub = ,
+    munder = paste0(html[[1L]], low(html[[2L]])),
+    msup = ,
+    mover = paste0(html[[1L]], high(html[[2L]])),
+    msubsup = ,
+    munderover = paste0(html[[1L]], low(html[[2L]]), high(html[[3L]])),
+    mtr = paste(html, collapse = ", "),
+    mtable = paste(html, collapse = "; "),
+    mspace = " ",
+    .math_row(parts, html)
+  )
+}
+
+.math_accents <- c(
+  "\u02c9" = "\u0304",
+  "\u00af" = "\u0304",
+  "^" = "\u0302",
+  "\u02c6" = "\u0302",
+  "~" = "\u0303",
+  "\u02dc" = "\u0303",
+  "\u02d9" = "\u0307",
+  "\u00a8" = "\u0308",
+  "\u20d7" = "\u20d7"
+)
+
+# Terms side by side, with a space around an operator between two of them and
+# around a sum. A minus in front of a term stays with it.
+.math_row <- function(parts, html) {
+  text <- trimws(xml2::xml_text(parts))
+  sign <- xml2::xml_name(parts) == "mo" &
+    grepl(
+      "^[-+=<>~\u00b1\u00b7\u00d7\u2190-\u21ff\u2208-\u220d\u2212\u2213\u2217\u2223-\u222a\u223c-\u22ff]$",
+      text
+    )
+  open <- c(
+    TRUE,
+    sign[-length(sign)] | grepl("^[(\\[{|,]$", text[-length(text)])
+  )
+  between <- sign & !open[seq_along(sign)]
+  sum <- grepl("^[\u220f-\u2211\u222b-\u2233]", text)
+  spaced <- between | sum
+  html[spaced] <- paste0(" ", html[spaced], " ")
+  trimws(gsub(" +", " ", paste(html, collapse = "")))
+}
+
+.is_hidden <- function(look) isTRUE(look$clear) || isTRUE(look$hidden)
+
+# Room for text that is not to be seen. A figure space is as wide as a digit,
+# and beside a number it leads to decimal alignment.
+.blank <- function(text, align) {
+  text <- gsub("[ \t\r\n\f]+", "", text)
+  if (identical(align, "right")) {
+    strrep("\u2007", nchar(text))
+  } else {
+    strrep("\u00a0", 2L * nchar(text))
+  }
+}
+
+.is_flex_row <- function(css) {
+  tolower(css["display"]) %in%
+    c("flex", "inline-flex") &&
+    !any(grepl(
+      "column",
+      css[names(css) %in% c("flex-direction", "flex-flow")]
+    ))
+}
+
+# How an element stands in its line: a "block" of its own, a "box" in the
+# line, or "text".
+.css_place <- function(tag, css, beside) {
+  display <- tolower(css["display"])
+  if (beside || grepl("^inline-", display)) {
+    "box"
+  } else if (display %in% c("inline", "contents")) {
+    "text"
+  } else if (!is.na(display) || tag %in% .block_tags) {
+    "block"
+  } else {
+    "text"
+  }
+}
+
+# Move what came after `before` to the front of the line it floats in, which
+# began after `start` or after the last block.
+.to_front <- function(pieces, start, before) {
+  if (before <= start) {
+    return(pieces)
+  }
+  old <- seq.int(start + 1L, before)
+  ends <- vapply(pieces[old], \(p) identical(p$text, "\r"), NA)
+  at <- max(start, old[ends])
+  new <- seq.int(before + 1L, length.out = length(pieces) - before)
+  c(
+    pieces[seq_len(at)],
+    pieces[new],
+    pieces[seq.int(at + 1L, length.out = before - at)]
+  )
+}
+
+# An element that shows by its background alone, as a picture: a box with a
+# size and no text, or a bar whose length is a percentage, with its label.
+.html_box <- function(node, css, at, look, room) {
+  if (!all(c("background-color", "height", "width") %in% names(css))) {
+    return(NULL)
+  }
+  color <- .css_color(css[["background-color"]])
+  height <- .css_length(css[["height"]], at$font_size)
+  text <- trimws(gsub("\\s+", " ", xml2::xml_text(node)))
+  bar <- endsWith(css[["width"]], "%")
+  if (
+    is.null(color) ||
+      !isTRUE(height > 0) ||
+      endsWith(css[["height"]], "%") ||
+      (!bar && nzchar(text)) ||
+      !is.na(xml2::xml_find_first(node, ".//svg | .//img"))
+  ) {
+    return(NULL)
+  }
+  width <- .css_length(css[["width"]], if (bar) room else at$font_size)
+  whole <- if (bar) max(room, width) else width
+  track <- if (bar && !identical(at$under, look$under)) at$under
+  if (!isTRUE(whole > 0) || (color[[4L]] == 0 && is.null(track))) {
+    return(NULL)
+  }
+  if (!rlang::is_installed("rsvg")) {
+    .lose("dropped", "a coloured box; install the rsvg package to keep it")
+    return(NULL)
+  }
+  fill <- .css_flatten(color, at$under)
+  corner <- css[grepl("^border-.*radius$", names(css))]
+  corner <- if (length(corner) > 0L) {
+    .css_length(.css_words(corner[[1L]])[[1L]], min(width, height))
+  }
+  rect <- function(width, fill, corner = 0) {
+    sprintf(
+      "<rect width='%s' height='%s' rx='%s' fill='%s'/>",
+      width,
+      height,
+      if (isTRUE(corner > 0)) min(corner, height / 2, width / 2) else 0,
+      fill
+    )
+  }
+  svg <- paste0(
+    sprintf(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %s %s'>",
+      whole,
+      height
+    ),
+    if (!is.null(track)) rect(whole, track),
+    if (width > 0 && !is.na(fill)) rect(width, fill, corner),
+    if (nzchar(text)) .bar_label(node, css, at, text, width, height),
+    "</svg>"
+  )
+  .lose("approximated", "a coloured box, saved as a 300 dpi picture")
+  out <- list(
+    image = rsvg::rsvg_png(
+      charToRaw(enc2utf8(svg)),
+      width = ceiling(whole * 300 / 72)
+    ),
+    width = whole / 72,
+    height = height / 72
+  )
+  if (nzchar(text)) {
+    out$alt <- text
+  }
+  out
+}
+
+# The label in or beside a bar, as SVG.
+.bar_label <- function(node, css, at, text, width, height) {
+  look <- .css_look(css, at)
+  inner <- xml2::xml_find_first(node, "./*")
+  own <- character()
+  if (!is.na(inner)) {
+    own <- .css_parse(xml2::xml_attr(inner, "style"))
+    look <- .css_look(.tag_css(xml2::xml_name(inner), own), look)
+  }
+  if (.is_hidden(look)) {
+    return("")
+  }
+  move <- vapply(
+    c("left", "margin-left", "padding-left"),
+    \(name) {
+      if (name %in% names(own)) .css_length(own[[name]], width) else NA_real_
+    },
+    0
+  )
+  # Without a place of its own it stands where the bar puts its content.
+  end <- c(css, own)[c("justify-content", "text-align")]
+  end <- if (any(!is.na(move))) "" else end[!is.na(end)]
+  anchor <- if (any(end %in% c("flex-end", "end", "right"))) {
+    "end"
+  } else if ("center" %in% end) {
+    "middle"
+  } else {
+    "start"
+  }
+  sprintf(
+    paste0(
+      "<text x='%s' y='%s' text-anchor='%s' fill='%s' font-size='%s'",
+      " font-weight='%s' font-family='%s'>%s</text>"
+    ),
+    sum(
+      move,
+      switch(anchor, end = width, middle = width / 2, 0),
+      na.rm = TRUE
+    ),
+    # Capitals and digits are about 0.72 of the font size high.
+    height / 2 + 0.36 * look$font_size,
+    anchor,
+    look$color,
+    look$font_size,
+    if (look$bold) "bold" else "normal",
+    paste(look$font_family, collapse = ", "),
+    .xml_text(text)
+  )
+}
+
+.xml_text <- function(x) {
+  gsub("<", "&lt;", gsub("&", "&amp;", x, fixed = TRUE), fixed = TRUE)
 }
 
 # The styles that a browser gives a tag by itself, under its own `css`.
@@ -186,9 +506,6 @@
 
 # Web and mail addresses, and places in the file. Anything else is text.
 .safe_link <- function(href) {
-  if (is.na(href)) {
-    return(NULL)
-  }
   if (grepl("^(https?://|mailto:|#.)", href, ignore.case = TRUE)) {
     return(href)
   }
@@ -201,7 +518,26 @@
   out <- list()
   at_start <- TRUE
   wanted <- FALSE
+  # The open boxes: where each began, and if that was at the start of a line.
+  opened <- integer()
+  was <- logical()
   for (piece in pieces) {
+    if (!is.null(piece$edge)) {
+      # White space at either end of a box in the line does not print.
+      if (piece$edge == "in") {
+        opened <- c(opened, length(out))
+        was <- c(was, at_start)
+        at_start <- TRUE
+        next
+      }
+      from <- opened[[length(opened)]]
+      opened <- opened[-length(opened)]
+      before <- was[[length(was)]]
+      was <- was[-length(was)]
+      out <- .close_box(out, from, piece$need)
+      at_start <- length(out) == from && before
+      next
+    }
     if (is.null(piece$text)) {
       if (wanted) {
         out[[length(out) + 1L]] <- list(text = "\n")
@@ -256,6 +592,16 @@
     }
     out[[length(out) + 1L]] <- entry
   }
+  words <- unlist(lapply(out, `[[`, "text"))
+  if (
+    length(words) > 0L &&
+      length(words) == length(out) &&
+      any(grepl("[\u2007\u00a0]", words)) &&
+      !any(grepl("[^\u2007\u00a0 \n]", words)) &&
+      any(vapply(pieces, \(p) isTRUE(p$blank), NA))
+  ) {
+    return("")
+  }
   # White space at the end of a cell does not print.
   while (length(out) > 0L && !is.null(out[[length(out)]]$text)) {
     last <- length(out)
@@ -274,6 +620,31 @@
     return(paste(vapply(out, `[[`, "", "text"), collapse = ""))
   }
   out
+}
+
+# Trim the end of a box in the line, whose pieces came after `from`, and fill
+# it up to a width in `ch`, the width of a digit.
+.close_box <- function(out, from, css) {
+  last <- length(out)
+  if (last > from && !is.null(out[[last]]$text)) {
+    out[[last]]$text <- sub(" +$", "", out[[last]]$text)
+    if (!nzchar(out[[last]]$text)) {
+      out[[last]] <- NULL
+    }
+  }
+  width <- css["width"]
+  if (is.na(width) || !grepl("^[0-9]+ch$", width)) {
+    return(out)
+  }
+  inside <- out[seq.int(from + 1L, length.out = length(out) - from)]
+  words <- unlist(lapply(inside, `[[`, "text"))
+  free <- as.integer(sub("ch", "", width)) - sum(nchar(words))
+  if (length(words) < length(inside) || free < 1L) {
+    return(out)
+  }
+  fill <- list(list(text = strrep("\u2007", free)))
+  right <- css["text-align"] %in% c("right", "end")
+  append(out, fill, if (right) from else length(out))
 }
 
 # A picture held in the page itself. Nothing is ever downloaded.

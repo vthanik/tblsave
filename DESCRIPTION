@@ -33,6 +33,7 @@ Suggests:
     formattable (>= 0.2.1),
     formatters (>= 0.5.13),
     ggplot2,
+    gtExtras (>= 0.6.2),
     gtsummary (>= 2.7.0),
     htmlTable,
     huxtable (>= 6.0.2),
@@ -41,6 +42,7 @@ Suggests:
     modelsummary,
     officer (>= 0.7.9),
     pdftools (>= 3.4.0),
+    png,
     rlistings (>= 0.2.13),
     rsvg,
     rtables (>= 0.6.17),
@@ -54,6 +56,6 @@ Suggests:
     xtable (>= 1.8-8)
 Remotes:
     vthanik/tabular
-Config/Needs/website: pkgdown, quarto, pdftools, png
+Config/Needs/website: pkgdown, quarto, pdftools, png, tern
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

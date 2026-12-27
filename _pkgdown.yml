@@ -46,6 +46,8 @@ navbar:
         href: articles/pages.html
       - text: "Reading a file back"
         href: articles/read-back.html
+      - text: "Questions people ask"
+        href: articles/questions.html
 
 home:
   title: Save tables of other R packages as RTF, DOCX and PDF
@@ -74,3 +76,4 @@ articles:
   contents:
   - articles/pages
   - articles/read-back
+  - articles/questions

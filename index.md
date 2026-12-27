@@ -126,6 +126,35 @@ for word, and the other 39 did not. Most of those have text that runs
 off the page or cells that wrap in unusual ways. Look at what you get
 from a PDF before you use it. You also need the pdftools package.
 
+## Get a data frame from a finished table
+
+You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its
+contents as a plain data frame. One script does that, and it works
+without tblsave. Copy it into your project:
+
+``` r
+
+usethis::use_standalone("vthanik/tblsave", "table-to-df")
+```
+
+You can also download
+[`standalone-table-to-df.R`](https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R)
+and run [`source()`](https://rdrr.io/r/base/source.html) on it. Then:
+
+``` r
+
+df <- table_to_df(my_table)
+attr(df, "columns")    # header labels, N and spanners
+attr(df, "titles")     # titles and subtitles
+attr(df, "footnotes")  # notes, and the cells that carry their marks
+attr(df, "cells")      # every printed cell with its colours, font and borders
+```
+
+Each printed row is one row of `df`, with the group and the parent label
+beside it. A list or a `gt_group` gives a list of data frames. rtables
+objects hold no colours, so for those you get the alignment and the
+indent only.
+
 ## What you are told
 
 Some things have no place on paper, such as a table with a search box.

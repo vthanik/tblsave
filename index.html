@@ -184,10 +184,25 @@
 <p>RTF and DOCX files hold real cells, so they can be trusted. PDF files do not: the columns are worked out from the gaps between the words, and that sometimes fails. We made 618 PDFs from our own test tables and compared them with the RTF of the same tables. 579 came back right, word for word, and the other 39 did not. Most of those have text that runs off the page or cells that wrap in unusual ways. Look at what you get from a PDF before you use it. You also need the pdftools package.</p>
 </div>
 <div class="section level2">
+<h2 id="get-a-data-frame-from-a-finished-table">Get a data frame from a finished table<a class="anchor" aria-label="anchor" href="#get-a-data-frame-from-a-finished-table"></a>
+</h2>
+<p>You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its contents as a plain data frame. One script does that, and it works without tblsave. Copy it into your project:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"vthanik/tblsave"</span>, <span class="st">"table-to-df"</span><span class="op">)</span></span></code></pre></div>
+<p>You can also download <a href="https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R" class="external-link"><code>standalone-table-to-df.R</code></a> and run <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code> on it. Then:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">table_to_df</span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"columns"</span><span class="op">)</span>    <span class="co"># header labels, N and spanners</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"titles"</span><span class="op">)</span>     <span class="co"># titles and subtitles</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"footnotes"</span><span class="op">)</span>  <span class="co"># notes, and the cells that carry their marks</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"cells"</span><span class="op">)</span>      <span class="co"># every printed cell with its colours, font and borders</span></span></code></pre></div>
+<p>Each printed row is one row of <code>df</code>, with the group and the parent label beside it. A list or a <code>gt_group</code> gives a list of data frames. rtables objects hold no colours, so for those you get the alignment and the indent only.</p>
+</div>
+<div class="section level2">
 <h2 id="what-you-are-told">What you are told<a class="anchor" aria-label="anchor" href="#what-you-are-told"></a>
 </h2>
 <p>Some things have no place on paper, such as a table with a search box. <code><a href="reference/tblsave.html">tblsave()</a></code> still saves the file and names each of them in a warning. If a file with something missing is no use to you, ask for an error instead:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tblsave.html">tblsave</a></span><span class="op">(</span><span class="va">demography</span>, <span class="st">"table-1.rtf"</span>, strict <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

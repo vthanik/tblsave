@@ -2,6 +2,8 @@
 
 * `read_tables()` reads the tables of an RTF, DOCX or PDF file back into data frames, whichever program made the file. Reading PDF files is experimental.
 
+* `table_to_df()`, a script you can copy into any project, turns a gt, gtsummary, tfrmt, rtables or rlistings table into a data frame that keeps the header, N, titles, notes and the look of each cell.
+
 * `tblsave()` saves gt, gtsummary, tfrmt, rtables, rlistings, flextable and huxtable tables as RTF, DOCX or PDF and keeps their look.
 
 * `tblsave()` also saves tables made with kable, kableExtra, tinytable, modelsummary, table1, formattable, xtable, htmlTable, tables and tableone, and a table in `htmltools::HTML()`.

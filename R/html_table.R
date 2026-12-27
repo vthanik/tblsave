@@ -184,7 +184,12 @@
     if (length(p$nodes) > 0L) xml2::xml_find_lgl(p$nodes, "boolean(*)")
   }))
   text <- unlist(lapply(parts, \(p) xml2::xml_text(p$nodes)))
-  shape <- vapply(looks, \(l) l$transform != "none" || l$pre, NA)[look]
+  shape <- vapply(
+    looks,
+    \(l) l$transform != "none" || l$pre || .is_hidden(l),
+    NA
+  )[look]
+  room <- .column_room(table, nc, j, cs, text, looks, look)
   text <- as.list(gsub(
     "^[ \t\r\n\f]+|[ \t\r\n\f]+$",
     "",
@@ -208,7 +213,12 @@
         looks[[look[[k]]]]
       )
     }
-    text[[k]] <- .html_pieces(nodes[[k]], looks[[look[[k]]]], styles)
+    text[[k]] <- .html_pieces(
+      nodes[[k]],
+      looks[[look[[k]]]],
+      styles,
+      room[[j[[k]]]]
+    )
   }
 
   # Titles and notes are drawn apart from the table, so a line that two of
@@ -249,6 +259,35 @@
     font_family = root$font_family,
     font_size = root$font_size
   )
+}
+
+# The width of each column inside its padding, in points: what `<col>` says,
+# or about the width of the longest text. A bar in percent is measured by it.
+.column_room <- function(table, nc, j, cs, text, looks, look) {
+  size <- vapply(looks, `[[`, 0, "font_size")[look]
+  wide <- nchar(trimws(gsub("\\s+", " ", text))) * size / 2
+  one <- cs == 1L
+  out <- vapply(seq_len(nc), \(c) max(0, wide[one & j == c]), 0)
+  col <- xml2::xml_find_all(table, "./col | ./colgroup/col")
+  if (length(col) == nc) {
+    said <- vapply(
+      xml2::xml_attr(col, "style"),
+      \(s) {
+        width <- .css_parse(s)["width"]
+        if (is.na(width) || endsWith(width, "%")) NA else .css_length(width)
+      },
+      0
+    )
+    pad <- vapply(
+      looks,
+      \(l) sum(l$padding_left, l$padding_right),
+      0
+    )[look]
+    pad <- vapply(seq_len(nc), \(c) max(0, pad[one & j == c]), 0)
+    out <- ifelse(is.na(said), out, said - pad)
+  }
+  # A column of bars alone has no text to go by.
+  ifelse(out > 0, out, 72)
 }
 
 # Build the table from what .read_html_table() returned. `width` is the CSS
@@ -434,7 +473,11 @@
     }
   }
   box(root$border, 1, 1L, nr)
-  hidden <- which(vapply(lines, \(b) b$style == "hidden", NA))
+  hidden <- which(vapply(
+    lines,
+    \(b) b$style == "hidden" || is.na(b$color),
+    NA
+  ))
   across_id[across_id %in% hidden] <- NA
   down_id[down_id %in% hidden] <- NA
 
@@ -469,7 +512,10 @@
       for (side in .sides) {
         line <- edges$at[k, side]
         line <- if (is.na(line)) NULL else edges$lines[[line]]
-        line <- box$border[[side]] %||% line
+        own <- box$border[[side]]
+        if (!is.null(own) && !is.na(own$color)) {
+          line <- own
+        }
         out <- c(out, .border_columns(line, side))
       }
       styles$id(out)

@@ -52,6 +52,40 @@ show_saved(r_table)
 Notes set with `fnotes_at_path()`, page titles from `page_by` and section
 dividers are kept too.
 
+## tern
+
+tern adds the statistics of clinical tables to rtables. Its tables are rtables
+tables, so they are saved in the same way.
+
+```{r}
+library(tern)
+
+tern_table <- basic_table(
+  title = "Table 14.2.1",
+  subtitles = "Time to event",
+  show_colcounts = TRUE
+) |>
+  split_cols_by("ARM", ref_group = "A: Drug X") |>
+  surv_time("AVAL", is_event = "is_event", var_labels = "Survival (days)") |>
+  coxph_pairwise(
+    "AVAL",
+    is_event = "is_event",
+    var_labels = "Compared with A: Drug X"
+  ) |>
+  build_table(
+    ex_adtte |>
+      subset(PARAMCD == "OS") |>
+      transform(is_event = CNSR == 0)
+  )
+tern_table
+```
+
+The saved page:
+
+```{r tern_table-page, echo = FALSE, fig.alt = "The tern table as saved"}
+show_saved(tern_table)
+```
+
 ## rlistings
 
 ```{r}

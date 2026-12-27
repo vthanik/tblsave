@@ -256,3 +256,21 @@ test_that("a gt group without a label is a thin row", {
   expect_equal(size(1L), 1)
   expect_equal(size(4L), 12)
 })
+
+test_that("a gtExtras table keeps its bars, dots and theme (#3)", {
+  skip_if_not_installed("gtExtras")
+  skip_if_not_installed("rsvg")
+  data <- data.frame(arm = c("Low", "High"), n = c(40, 60), pct = c(48, 63))
+  x <- gt::gt(data) |>
+    gtExtras::gt_theme_guardian() |>
+    gtExtras::gt_plt_bar_pct(pct, scaled = TRUE, fill = "#0000FF") |>
+    gtExtras::gt_color_box(n, domain = c(0, 100), palette = c("white", "red"))
+  expect_warning(
+    file <- tblsave(x, withr::local_tempfile(fileext = ".docx")),
+    class = "tblsave_warning_loss"
+  )
+  parts <- utils::unzip(file, list = TRUE)$Name
+  # A bar for each arm and a box for each number.
+  expect_length(grep("^word/media/", parts), 4L)
+  expect_identical(read_tables(file)[[1]][[1]], c("Low", "High"))
+})

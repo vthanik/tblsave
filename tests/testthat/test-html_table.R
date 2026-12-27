@@ -124,3 +124,27 @@ test_that("a group row stays with the next row", {
   expect_identical(x$keep, c(TRUE, FALSE, FALSE))
   expect_null(read("<table><tbody><tr><td>a</td></tr></tbody></table>")$keep)
 })
+
+test_that("a see-through line hides the line it wins over (#3)", {
+  html <- paste0(
+    "<table><tbody style='border-bottom: 1px solid red'>",
+    "<tr><td style='border-bottom: 2px solid %s'>a</td></tr></tbody></table>"
+  )
+  bottom <- function(color) {
+    table <- xml2::xml_find_first(
+      .parse_html(sprintf(html, color)),
+      "//table"
+    )
+    args <- .collect(.read_html_table(table))$value
+    args$styles$border_bottom_color[args$body$style[1, 1]]
+  }
+  expect_identical(bottom("#0000FF"), "#0000FF")
+  expect_true(is.null(bottom("#0000FF00")) || is.na(bottom("#0000FF00")))
+})
+
+test_that("a cell whose own text is hidden prints nothing (#3)", {
+  html <- "<table><tr><td>a</td><td style='color: transparent'>12</td></tr></table>"
+  table <- xml2::xml_find_first(.parse_html(html), "//table")
+  args <- .collect(.read_html_table(table))$value
+  expect_identical(args$body$text[1, ], list("a", ""))
+})

@@ -6,6 +6,8 @@
 
 * `tblsave()` saves gt, gtsummary, tfrmt, rtables, rlistings, flextable and huxtable tables as RTF, DOCX or PDF and keeps their look.
 
+* `tblsave()` keeps the look of gtExtras tables: bars, dots, coloured boxes and rank icons print as pictures, text that a theme hides stays hidden, and text that shows only under the mouse is named in a warning (#3).
+
 * `tblsave()` also saves tables made with kable, kableExtra, tinytable, modelsummary, table1, formattable, xtable, htmlTable, tables and tableone, and a table in `htmltools::HTML()`.
 
 * `tblsave()` makes a table that is wider than the page smaller, or splits its columns over pages with the first column on each, where it used to cut off the edges.

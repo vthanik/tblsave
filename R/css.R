@@ -224,6 +224,23 @@
   "-webkit-font-smoothing",
   "-ms-writing-mode",
   "-webkit-writing-mode",
+  "align-content",
+  "align-items",
+  "align-self",
+  "bottom",
+  "clear",
+  "flex",
+  "flex-basis",
+  "flex-direction",
+  "flex-flow",
+  "flex-grow",
+  "flex-shrink",
+  "flex-wrap",
+  "float",
+  "gap",
+  "justify-content",
+  "justify-items",
+  "right",
   "border-collapse",
   "border-spacing",
   "box-sizing",
@@ -332,7 +349,9 @@
     "pre",
     "indent",
     "indent_share",
-    "line_height"
+    "line_height",
+    "clear",
+    "hidden"
   )]
   # A heading cell is bold until something says otherwise.
   if (identical(unname(css["font-weight"]), "initial")) {
@@ -430,6 +449,10 @@
       if (startsWith(low, "vertical")) {
         out$rotate <- if (half) 90 else 270
       }
+    } else if (name == "visibility") {
+      out$hidden <- low %in% c("hidden", "collapse")
+    } else if (name == "opacity" && low %in% c("0", "0%")) {
+      out$hidden <- TRUE
     } else if (name == "transform") {
       keep <- low == "none" || has("writing-mode")
     } else if (name == "height") {
@@ -459,6 +482,7 @@
       )
     } else {
       out$color <- .css_flatten(color, out$under)
+      out$clear <- is.na(out$color)
     }
   }
   out$border <- .css_borders(css, out)
@@ -479,6 +503,7 @@
 )
 
 # The four sides as a list of list(style, width, color); NULL for no border.
+# A see-through line has the colour NA: it still wins over a weaker one.
 .css_borders <- function(css, look) {
   out <- list()
   for (side in .sides) {
@@ -497,7 +522,7 @@
     } else {
       .css_flatten(.css_color(color) %||% c(0, 0, 0, 1), look$under)
     }
-    if (style == "hidden" || (isTRUE(width > 0) && !is.na(color))) {
+    if (style == "hidden" || isTRUE(width > 0)) {
       out[[side]] <- list(style = style, width = width, color = color)
     }
   }

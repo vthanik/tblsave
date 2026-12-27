@@ -1,11 +1,11 @@
-pieces <- function(html, css = character()) {
+pieces <- function(html, css = character(), room = 72) {
   cell <- xml2::xml_find_first(
     .parse_html(paste0("<table><tr><td>", html, "</td></tr></table>")),
     "//td"
   )
   styles <- .style_book()
   look <- .css_look(css, .root_look())
-  out <- .collect(.html_pieces(cell, look, styles))
+  out <- .collect(.html_pieces(cell, look, styles, room))
   list(value = out$value, losses = out$losses$what, styles = styles$table())
 }
 texts <- function(x) vapply(x$value, `[[`, "", "text")
@@ -186,4 +186,124 @@ test_that("an SVG is drawn, or named when it cannot be", {
   expect_type(pieces(sprintf("<img src='%s'>", uri))$value[[1]]$image, "raw")
   local_mocked_bindings(is_installed = \(...) FALSE, .package = "rlang")
   expect_match(pieces(paste0("a", svg))$losses, "install the rsvg")
+})
+
+# ---- text that a browser hides, boxes side by side (#3) ----------------------
+
+test_that("hidden text does not print but keeps its room (#3)", {
+  # Digits are as wide as a figure space, so the numbers still line up.
+  right <- c("text-align" = "right")
+  for (css in c("color: transparent", "visibility: hidden", "opacity: 0")) {
+    html <- sprintf("21.0<span style='%s'>%%</span>", css)
+    expect_identical(pieces(html, right)$value, "21.0\u2007", label = css)
+    expect_length(pieces(html, right)$losses, 0L)
+  }
+  expect_identical(
+    pieces("a<span style='color: transparent'>b</span>")$value,
+    "a\u00a0\u00a0"
+  )
+  expect_identical(
+    pieces("a<span style='display: none'>b<img src='x.png'></span>")$value,
+    "a"
+  )
+  # Nothing in sight at all is an empty cell, and a child can come back.
+  expect_identical(pieces("<b style='color: transparent'>12</b>")$value, "")
+  x <- pieces("<i style='color:transparent'>1<b style='color:red'>2</b></i>")
+  expect_identical(texts(x), c("\u00a0\u00a0", "2"))
+})
+
+test_that("boxes in a line stay in the line, without the space inside (#3)", {
+  # As `gtExtras::fmt_pad_num()` writes a number.
+  box <- function(align, text) {
+    sprintf(
+      "<span style='display:inline-block; text-align:%s; width:2ch'> %s </span>",
+      align,
+      text
+    )
+  }
+  number <- function(whole, part) {
+    paste0("<div>", box("right", whole), ".", box("left", part), "</div>")
+  }
+  expect_identical(pieces(number("22", "8"))$value, "22.8\u2007")
+  expect_identical(pieces(number("2", ""))$value, "\u20072.\u2007\u2007")
+  expect_identical(
+    pieces("a <div style='display: inline'> b </div> c")$value,
+    "a b c"
+  )
+  expect_identical(
+    pieces("a<span style='display:block'>b</span>")$value,
+    "a\nb"
+  )
+  row <- "<div style='display: flex'><div>a</div><div>b</div></div>"
+  expect_identical(pieces(row)$value, "a b")
+  column <- sub("flex", "flex; flex-direction: column", row)
+  expect_identical(pieces(column)$value, "a\nb")
+  # What floats left stands before the text around it.
+  expect_identical(
+    pieces(
+      "b <div style='float: left'>a</div><div style='float: right'>c</div>"
+    )$value,
+    "a b c"
+  )
+  expect_length(
+    pieces("<p style='float: left; flex-grow: 1'>a</p>")$losses,
+    0L
+  )
+})
+
+test_that("text under the mouse pointer is named as lost (#3)", {
+  x <- pieces("<abbr title='More'>a</abbr>")
+  expect_identical(x$value, "a")
+  expect_match(x$losses, "mouse pointer")
+  expect_length(pieces("<abbr title='a'>a</abbr>")$losses, 0L)
+})
+
+test_that("an empty coloured box is drawn (#3)", {
+  skip_if_not_installed("rsvg")
+  dot <- "<div style='height: 0.5em; width: 24px; background: %s; border-radius: 50%%'></div>"
+  x <- pieces(paste0("a", sprintf(dot, "red")))
+  image <- x$value[[3]]
+  expect_equal(image$width, 0.25)
+  expect_equal(image$height, 6 / 72)
+  expect_match(x$losses, "a coloured box, saved as a 300 dpi picture")
+  skip_if_not_installed("png")
+  pixels <- png::readPNG(image$image)
+  middle <- pixels[dim(pixels)[[1]] %/% 2, dim(pixels)[[2]] %/% 2, ]
+  expect_equal(middle, c(1, 0, 0, 1))
+  expect_equal(pixels[1, 1, 4], 0)
+  # Without a size or a colour there is nothing to see.
+  expect_identical(pieces(sprintf(dot, "transparent"))$value, "")
+  expect_identical(pieces("<div style='background: red'></div>")$value, "")
+})
+
+test_that("a bar in percent is drawn on its track with its label (#3)", {
+  skip_if_not_installed("rsvg")
+  skip_if_not_installed("png")
+  bar <- paste0(
+    "<div style='background:#00FF00'>",
+    "<div style='background:#0000FF; width:%s%%; height:16px'>%s</div></div>"
+  )
+  x <- pieces(sprintf(bar, 50, ""), room = 72)
+  image <- Filter(\(p) !is.null(p$image), x$value)[[1]]
+  expect_equal(image$width, 1)
+  expect_equal(image$height, 12 / 72)
+  pixels <- png::readPNG(image$image)
+  across <- dim(pixels)[[2]]
+  expect_equal(pixels[10, across %/% 4, 1:3], c(0, 0, 1))
+  expect_equal(pixels[10, 3 * across %/% 4, 1:3], c(0, 1, 0))
+  label <- "<span style='color: #FFFFFF; position:absolute; margin-left: 5px'>9%</span>"
+  x <- pieces(sprintf(bar, 50, label), room = 72)
+  drawn <- Filter(\(p) !is.null(p$image), x$value)[[1]]
+  expect_identical(drawn$alt, "9%")
+  expect_false(identical(drawn$image, image$image))
+  # A bar of no length leaves its track.
+  x <- pieces(sprintf(bar, 0, ""), room = 72)
+  expect_equal(
+    png::readPNG(Filter(\(p) !is.null(p$image), x$value)[[1]]$image)[
+      10,
+      3,
+      1:3
+    ],
+    c(0, 1, 0)
+  )
 })

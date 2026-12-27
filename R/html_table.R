@@ -192,12 +192,14 @@
   ))
   spanner <- vector("list", length(text))
   for (k in which(nested | shape)) {
-    # gt and others draw the line below a spanner on a box inside the cell.
+    # gt and others draw the line below a spanner on a box inside the cell;
+    # tidytlg does so around titles and notes.
     box <- xml2::xml_find_first(
       nodes[[k]],
       paste0(
         "./div[contains(@class, 'gt_column_spanner') or",
-        " (parent::th and contains(@style, 'border-bottom'))]"
+        " (parent::th and contains(@style, 'border-bottom')) or",
+        " (contains(@style, 'border-') and not(../*[2]))]"
       )
     )
     if (!is.na(box)) {
@@ -252,6 +254,8 @@
 # Build the table from what .read_html_table() returned. `width` is the CSS
 # width of the table; `inside` the width between the margins, in inches.
 .finish <- function(args, table, width, inside = NULL) {
+  share <- args$styles$indent_share
+  args$styles$indent_share <- NULL
   spec <- do.call(tabular::new_tabular, args)
   col <- xml2::xml_find_all(table, "./col | ./colgroup/col")
   cols <- vapply(
@@ -278,15 +282,52 @@
     spec <- do.call(tabular::new_tabular, args)
   } else if (!is.na(whole) && !identical(width, "100%")) {
     # The columns share the width as their contents do.
-    cols <- tabular::as_grid(spec)@metadata$cols
-    own <- vapply(cols, \(col) as.numeric(col@width), 0, USE.NAMES = FALSE)
+    own <- .column_widths(spec)
     args$width <- own * whole / 72 / sum(own)
     spec <- do.call(tabular::new_tabular, args)
   }
-  if (identical(width, "100%")) {
-    spec <- tabular::preset(spec, width_mode = "window")
+  window <- function(spec) {
+    if (!identical(width, "100%")) {
+      return(spec)
+    }
+    tabular::preset(spec, width_mode = "window")
+  }
+  spec <- window(spec)
+  if (!all(is.na(share))) {
+    args <- .share_indents(args, share, .column_widths(spec))
+    spec <- window(do.call(tabular::new_tabular, args))
   }
   spec
+}
+
+# In inches.
+.column_widths <- function(spec) {
+  cols <- tabular::as_grid(spec)@metadata$cols
+  vapply(cols, \(col) as.numeric(col@width), 0, USE.NAMES = FALSE)
+}
+
+# Turn indents that are a share of the column width into padding. A look that
+# stands in several columns becomes one look for each.
+.share_indents <- function(args, share, width) {
+  for (part in c("body", "header", "titles", "footnotes")) {
+    style <- args[[part]]$style
+    # A title or note is as wide as the table.
+    wide <- if (is.matrix(style)) width else sum(width)
+    at <- which(!is.na(share[style]))
+    if (length(at) == 0L) {
+      next
+    }
+    column <- if (is.matrix(style)) col(style)[at] else rep(1L, length(at))
+    old <- style[at]
+    key <- paste(old, column)
+    first <- !duplicated(key)
+    twins <- args$styles[old[first], , drop = FALSE]
+    twins$padding_left <- twins$padding_left +
+      share[old[first]] * wide[column[first]] * 72
+    args[[part]]$style[at] <- nrow(args$styles) + match(key, key[first])
+    args$styles <- rbind(args$styles, twins)
+  }
+  args
 }
 
 # The width between the margins of the page a table will be printed on.
@@ -422,9 +463,7 @@
       for (side in .sides) {
         line <- edges$at[k, side]
         line <- if (is.na(line)) NULL else edges$lines[[line]]
-        if (side == "bottom" && !is.null(box$border$bottom)) {
-          line <- box$border$bottom
-        }
+        line <- box$border[[side]] %||% line
         out <- c(out, .border_columns(line, side))
       }
       styles$id(out)
@@ -463,7 +502,8 @@
     padding_top = pad("top"),
     padding_right = pad("right"),
     padding_bottom = pad("bottom"),
-    padding_left = pad("left") + max(l$indent, 0)
+    padding_left = pad("left") + max(l$indent, 0),
+    indent_share = if (isTRUE(l$indent_share > 0)) l$indent_share
   )
 }
 

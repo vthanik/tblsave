@@ -110,3 +110,22 @@ test_that("a huxtable width in its own unit is kept", {
   huxtable::col_width(tab) <- c(0.3, 0.7)
   expect_identical(.hux_width(tab), "50%")
 })
+
+test_that("lines on a box inside a cell are kept", {
+  skip_without_huxtable()
+  # tidytlg draws the lines around its title and notes this way.
+  tab <- huxtable::hux(
+    a = c(
+      "<div style='border-top:1pt solid; border-bottom:1pt solid;'>Title</div>",
+      "x",
+      "<div style='border-top:1pt solid red;'><br />Source</div>"
+    ),
+    add_colnames = FALSE
+  ) |>
+    huxtable::set_escape_contents(FALSE)
+  cells <- docx_cells(tab)
+  title <- docx_cell(cells, "Title")
+  expect_identical(title$top, "000000")
+  expect_identical(title$bottom, "000000")
+  expect_identical(docx_cell(cells, "Source")$top, "FF0000")
+})

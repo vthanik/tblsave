@@ -32,6 +32,20 @@
     has("gt_group_heading_row")
   )
 
+  # A browser gives a group without a label no line of text, only its padding.
+  empty <- which(args$body$text[, 1L] %in% "")
+  empty <- empty[has("gt_group_heading_row")(
+    xml2::xml_find_all(table, "./tbody/tr")
+  )[empty]]
+  if (length(empty) > 0L) {
+    look <- args$body$style[empty, , drop = FALSE]
+    twins <- args$styles[unique(look[!is.na(look)]), , drop = FALSE]
+    twins$font_size <- 1
+    args$body$style[empty, ] <- nrow(args$styles) +
+      match(look, unique(look[!is.na(look)]))
+    args$styles <- rbind(args$styles, twins)
+  }
+
   # gt writes these lines in its RTF files only.
   before <- x[["_heading"]]$preheader
   if (length(before) > 0L) {

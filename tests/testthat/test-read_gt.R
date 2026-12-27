@@ -215,3 +215,44 @@ test_that("each table of gt_split() has its own rows", {
   expect_identical(docx_cell(second, "4.1")$color, "FF0001")
   expect_false(docx_cell(second, "3.1")$color %in% "FF0001")
 })
+
+test_that("an indent in percent is a share of the column width", {
+  skip_if_not_installed("gt", "1.4.0")
+  tab <- gt::gt(data.frame(x = c("Censored", "Cut off"), y = 1:2)) |>
+    gt::tab_style(
+      gt::cell_text(indent = gt::pct(10)),
+      gt::cells_body(x, 2)
+    ) |>
+    gt::cols_width(x ~ gt::px(192), y ~ gt::px(96))
+  expect_no_warning(spec <- as_tabular(tab))
+  look <- tabular::as_grid(spec)@pages[[1L]]$cells_style
+  left <- \(row) attr(look, "nodes")[[unclass(look)[row, 1L]]]@padding_left
+  # 10% of 2 inches.
+  expect_equal(left(2L) - left(1L), 14.4, tolerance = 0.01)
+
+  # A note is as wide as the table: 10% of 3 inches.
+  note <- gt::tab_source_note(tab, "Note")
+  indent <- \(x) docx_cell(docx_cells(x), "Note")$indent / 20
+  moved <- gt::tab_style(
+    note,
+    gt::cell_text(indent = gt::pct(10)),
+    gt::cells_source_notes()
+  )
+  expect_equal(indent(moved) - indent(note), 21.6, tolerance = 0.05)
+})
+
+test_that("a gt group without a label is a thin row", {
+  skip_if_not_installed("gt", "1.4.0")
+  tab <- gt::gt(
+    data.frame(g = c("", "", "Group"), x = c("a", "b", "c")),
+    groupname_col = "g"
+  )
+  cells <- tabular::as_grid(as_tabular(tab))@pages[[1L]]
+  size <- \(row) {
+    look <- cells$cells_style
+    attr(look, "nodes")[[unclass(look)[row, 1L]]]@font_size
+  }
+  expect_identical(cells$cells_text[[1L, 1L]], "")
+  expect_equal(size(1L), 1)
+  expect_equal(size(4L), 12)
+})

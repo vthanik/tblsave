@@ -28,14 +28,15 @@
 }
 
 # A cell whose only content is one <p> or <div> takes over the look of that
-# block, where packages put alignment, padding and rotation. A box with a line
-# below is a spanner, which .read_html_table() reads.
+# block, where packages put alignment, padding and rotation. The lines of the
+# block stay on it, and a heading with a line below is a spanner;
+# .read_html_table() reads both.
 .fold_blocks <- function(doc) {
   cells <- xml2::xml_find_all(
     doc,
     paste0(
       "//table//*[(self::td or self::th) and count(*) = 1",
-      " and (p or div[not(contains(@style, 'border-bottom'))])",
+      " and (p or div[not(parent::th and contains(@style, 'border-bottom'))])",
       " and not(text()[normalize-space()])]"
     )
   )
@@ -53,9 +54,24 @@
     ""
   )
   xml2::xml_set_attr(cells, "style", both[match(key, key[first])])
-  xml2::xml_set_name(blocks, "span")
-  xml2::xml_set_attr(blocks, "style", NULL)
+  lines <- vapply(inner[first], .css_lines, "")[match(key, key[first])]
+  has <- nzchar(lines)
+  xml2::xml_set_name(blocks[!has], "span")
+  xml2::xml_set_attr(blocks[!has], "style", NULL)
+  xml2::xml_set_name(blocks[has], "div")
+  xml2::xml_set_attr(blocks[has], "style", lines[has])
   doc
+}
+
+# The borders in `style`, if any prints.
+.css_lines <- function(style) {
+  css <- .css_parse(style)
+  css <- css[startsWith(as.character(names(css)), "border-")]
+  style <- css[endsWith(as.character(names(css)), "-style")]
+  if (all(style %in% c("none", "hidden", "initial"))) {
+    return("")
+  }
+  paste0(names(css), ":", css, collapse = ";")
 }
 
 .css_fold <- function(cell, block) {

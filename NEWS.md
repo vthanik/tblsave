@@ -8,6 +8,8 @@
 
 * `tblsave()` names a look-alike for Courier, Times, Helvetica and Arial, so that a computer without the font, such as most Linux servers, prints a font of the same widths and not a serif one.
 
+* `tblsave()` keeps an indent that gt gives in percent, the lines that tidytlg draws around its title and notes, and the thin row of a gt group without a label.
+
 * `as_tabular()` turns such a table into a tabular table, to change its pages before saving.
 
 * The website shows each kind of table next to its saved page.

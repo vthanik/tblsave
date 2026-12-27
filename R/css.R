@@ -331,6 +331,7 @@
     "wrap",
     "pre",
     "indent",
+    "indent_share",
     "line_height"
   )]
   # A heading cell is bold until something says otherwise.
@@ -403,8 +404,11 @@
       out$wrap <- !low %in% c("nowrap", "pre")
       out$pre <- low %in% c("pre", "pre-wrap", "pre-line", "break-spaces")
     } else if (name == "text-indent") {
-      out$indent <- .css_length(low, out$font_size)
-      keep <- !is.na(out$indent)
+      # A share of the column width, which .finish() knows.
+      share <- endsWith(low, "%")
+      out$indent_share <- if (share) .css_length(low, 1)
+      out$indent <- if (share) 0 else .css_length(low, out$font_size)
+      keep <- !is.na(out$indent) && !anyNA(out$indent_share)
     } else if (name == "line-height") {
       number <- suppressWarnings(as.numeric(low))
       if (is.na(number)) {

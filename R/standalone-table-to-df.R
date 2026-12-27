@@ -37,7 +37,8 @@
 # "group" (a group heading has the number of the first row under it), and lines
 # from the top for the other parts. A table without data has the part "no_data",
 # the message gt prints instead of rows. Styles are as gt draws them in HTML, with
-# options, themes and `tab_style()` already combined.
+# options, themes and `tab_style()` already combined. `mixed` marks a cell with
+# pieces that look different, such as one bold word: `html` shows which.
 #
 # A superscript is written with a caret, so 10 to the power -5 is "10^-5".
 #
@@ -355,6 +356,7 @@ table_to_df <- function(x, ...) {
   border_right = NA_character_,
   border_bottom = NA_character_,
   border_left = NA_character_,
+  mixed = FALSE,
   css = NA_character_
 )
 
@@ -368,52 +370,76 @@ table_to_df <- function(x, ...) {
   "text-align"
 )
 
-# The style of one cell: its own, then what it takes from the row and the table,
-# then what a tag around all of its text adds.
+# The style of one cell: what it takes from the table and the row, then its own,
+# then what the tags inside add. Where pieces of the text differ, the cell keeps
+# its own value and `mixed` is TRUE.
 .ttd_style <- function(node, above) {
-  css <- character()
+  css <- c("font-size" = "16px")
   for (box in above) {
     one <- .ttd_css(box)
-    keep <- c(.ttd_inherited, "background-color")
-    one <- one[names(one) %in% keep]
-    if (isTRUE(one["background-color"] %in% "transparent")) {
-      one <- one[names(one) != "background-color"]
-    }
-    css[names(one)] <- one
+    one <- one[names(one) %in% c(.ttd_inherited, "background-color")]
+    css <- .ttd_merge(css, one)
   }
   if (xml2::xml_name(node) == "th") {
     css[c("font-weight", "text-align")] <- c("bold", "center")
   }
-  own <- xml2::xml_attr(node, "style")
-  line <- character()
-  text <- xml2::xml_text(node)
-  repeat {
-    one <- .ttd_css(xml2::xml_attr(node, "style"))
-    one <- one[!one %in% "inherit"]
-    # Lines through the text add up from box to box.
-    line <- c(line, one[names(one) %in% .ttd_line])
-    tag <- xml2::xml_name(node)
-    if (tag %in% c("strong", "b")) {
-      css["font-weight"] <- "bold"
-    } else if (tag %in% c("em", "i")) {
-      css["font-style"] <- "italic"
-    } else if (tag == "u") {
-      line <- c(line, "underline")
-    } else if (tag %in% c("s", "del", "strike")) {
-      line <- c(line, "line-through")
-    }
-    css[names(one)] <- one
-    inner <- xml2::xml_children(node)
-    if (length(inner) != 1L || !nzchar(trimws(text))) {
-      break
-    }
-    same <- .ttd_text(inner) == gsub("^[ \n]+|[ \n]+$", "", .ttd_text(node))
-    if (!isTRUE(same)) {
-      break
-    }
-    node <- inner[[1L]]
-  }
+  own <- .ttd_css(xml2::xml_attr(node, "style"))
+  css <- .ttd_merge(css, own)
+  line <- own[names(own) %in% .ttd_line]
+  base <- .ttd_look(css, line)
 
+  text <- as.list(xml2::xml_find_all(node, ".//text()", ns = character()))
+  text <- text[vapply(text, function(t) nzchar(.ttd_text(t)), NA)]
+  depth <- length(xml2::xml_parents(node)) + 1L
+  looks <- lapply(text, function(t) {
+    tags <- as.list(xml2::xml_parents(t))
+    for (tag in rev(tags[seq_len(length(tags) - depth)])) {
+      name <- xml2::xml_name(tag)
+      one <- c(.ttd_tags[[name]], .ttd_css(xml2::xml_attr(tag, "style")))
+      one <- one[names(one) != "vertical-align"]
+      # Lines through the text add up from tag to tag.
+      line <- c(line, one[names(one) %in% .ttd_line])
+      css <- .ttd_merge(css, one)
+    }
+    .ttd_look(css, line)
+  })
+  looks <- unique(do.call(rbind, looks))
+  if (is.null(looks)) {
+    looks <- base
+  }
+  same <- vapply(looks, function(v) length(unique(v)) == 1L, NA)
+  base[same] <- looks[1L, same]
+  base$mixed <- !all(same)
+  base$css <- xml2::xml_attr(node, "style")
+  base
+}
+
+.ttd_tags <- list(
+  strong = c("font-weight" = "bold"),
+  b = c("font-weight" = "bold"),
+  em = c("font-style" = "italic"),
+  i = c("font-style" = "italic"),
+  u = c("text-decoration" = "underline"),
+  s = c("text-decoration" = "line-through"),
+  del = c("text-decoration" = "line-through"),
+  strike = c("text-decoration" = "line-through")
+)
+
+.ttd_merge <- function(css, one) {
+  one <- one[!one %in% "inherit"]
+  one <- one[!(names(one) == "background-color" & one %in% "transparent")]
+  size <- one["font-size"]
+  if (grepl("^[0-9.]+(%|em)$", size)) {
+    share <- .ttd_number(size) / if (grepl("%$", size)) 100 else 1
+    now <- css[["font-size"]]
+    unit <- sub("^[0-9.]+", "", now)
+    one["font-size"] <- paste0(round(.ttd_number(now) * share, 2), unit)
+  }
+  css[names(one)] <- one
+  css
+}
+
+.ttd_look <- function(css, line) {
   get <- function(name) unname(css[name])
   border <- function(side) {
     part <- css[paste(
@@ -448,7 +474,6 @@ table_to_df <- function(x, ...) {
   out$border_right <- border("right")
   out$border_bottom <- border("bottom")
   out$border_left <- border("left")
-  out$css <- own
   out
 }
 

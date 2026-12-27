@@ -82,3 +82,42 @@ test_that("rtables tables and data frames are fitted too", {
   expect_match(out$notes, "split over")
   expect_match(out$rtf, "Treatment_arm_12")
 })
+
+test_that("a picture shrinks with its table", {
+  # The heights of the pictures in an RTF file, in twips.
+  height <- function(rtf) {
+    goal <- regmatches(
+      rtf,
+      gregexpr("(?<=\\\\pichgoal)[0-9]+", rtf, perl = TRUE)
+    )
+    as.numeric(goal[[1L]])
+  }
+  with_picture <- function(n) {
+    tab <- wide_gt(n)
+    tab[["_data"]]$measurement_1 <- gt::test_image("png")
+    gt::fmt_image(tab, measurement_1, height = 40)
+  }
+  full <- saved(with_picture(2))
+  small <- saved(with_picture(7))
+  expect_length(full$notes, 0L)
+  expect_match(small$notes, "% smaller")
+  expect_length(height(small$rtf), 3L)
+  share <- 1 -
+    as.numeric(sub(".*made ([0-9]+)% smaller.*", "\\1", small$notes)) / 100
+  expect_equal(
+    height(small$rtf) / height(full$rtf),
+    rep(share, 3),
+    tolerance = 0.02
+  )
+})
+
+test_that("a word wider than the page keeps its size, with a warning", {
+  one <- \(word) saved(data.frame(row = "Alpha", word = word, x = "1"))
+  size <- \(out) {
+    unique(regmatches(out$rtf, gregexpr("\\\\fs[0-9]+", out$rtf))[[1L]])
+  }
+  out <- one(strrep("unbreakable", 20))
+  expect_identical(size(out), size(one("short")))
+  expect_match(out$notes, "tabular_warning_layout", all = FALSE)
+  expect_no_match(out$notes, "smaller|split")
+})

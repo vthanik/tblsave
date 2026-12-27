@@ -21,6 +21,11 @@
   computer without the font, such as most Linux servers, prints a font
   of the same widths and not a serif one.
 
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  keeps an indent that gt gives in percent, the lines that tidytlg draws
+  around its title and notes, and the thin row of a gt group without a
+  label.
+
 - [`as_tabular()`](https://vthanik.github.io/tblsave/reference/as_tabular.md)
   turns such a table into a tabular table, to change its pages before
   saving.

@@ -87,6 +87,8 @@ as_tabular <- function(x) {
     "This is a table plan: use {.code Tplyr::build(x)} first."
   } else if (inherits(x, "htmlwidget")) {
     "It is an interactive web page. Give the data to {.fn gt::gt} instead."
+  } else if (inherits(x, c("ggplot", "grob", "recordedplot"))) {
+    "It is a plot: use {.code tabular::figure(x)} first."
   } else {
     paste(
       "Tables from gt, gtsummary, tfrmt, rtables, rlistings, flextable,",

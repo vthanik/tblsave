@@ -21,6 +21,11 @@
   [`htmltools::HTML()`](https://rstudio.github.io/htmltools/reference/HTML.html).
 
 - [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  makes a table that is wider than the page smaller, or splits its
+  columns over pages with the first column on each, where it used to cut
+  off the edges.
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
   names a look-alike for Courier, Times, Helvetica and Arial, so that a
   computer without the font, such as most Linux servers, prints a font
   of the same widths and not a serif one.

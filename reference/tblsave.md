@@ -52,6 +52,14 @@ tblsave(x, file, orientation = NULL, strict = FALSE)
 cannot show, such as an interactive table, and everything that is close
 but not the same.
 
+**A wide table is made to fit.** Paper does not scroll, so a table wider
+than the page is made smaller. If its text would fall below 8 points,
+the columns are split over pages instead, with the first column on each.
+The warning says which. `orientation = "landscape"` gives more room, and
+[`as_tabular()`](https://vthanik.github.io/tblsave/reference/as_tabular.md)
+keeps the full size, for you to split with
+[`tabular::paginate()`](https://vthanik.github.io/tabular/reference/paginate.html).
+
 **PDF files** are made by Typst, or by LaTeX when Typst is not
 installed. See
 [`tabular::check_setup()`](https://vthanik.github.io/tabular/reference/check_setup.html).

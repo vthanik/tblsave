@@ -101,6 +101,12 @@ writes no file.</p></dd>
     <p><strong>Nothing is lost in silence.</strong> A warning names everything that paper
 cannot show, such as an interactive table, and everything that is close
 but not the same.</p>
+<p><strong>A wide table is made to fit.</strong> Paper does not scroll, so a table wider
+than the page is made smaller. If its text would fall below 8 points, the
+columns are split over pages instead, with the first column on each. The
+warning says which. <code>orientation = "landscape"</code> gives more room, and
+<code><a href="as_tabular.html">as_tabular()</a></code> keeps the full size, for you to split with
+<code><a href="https://vthanik.github.io/tabular/reference/paginate.html" class="external-link">tabular::paginate()</a></code>.</p>
 <p><strong>PDF files</strong> are made by Typst, or by LaTeX when Typst is not installed.
 See <code><a href="https://vthanik.github.io/tabular/reference/check_setup.html" class="external-link">tabular::check_setup()</a></code>.</p>
     </div>

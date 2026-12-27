@@ -92,8 +92,14 @@ test_that("case changes and code are read", {
     ]]$text,
     "Cd Ef"
   )
-  expect_identical(pieces("aB", c("text-transform" = "uppercase"))$value, "AB")
-  expect_identical(pieces("aB", c("text-transform" = "lowercase"))$value, "ab")
+  expect_identical(
+    pieces("aB", c("text-transform" = "uppercase"))$value,
+    "AB"
+  )
+  expect_identical(
+    pieces("aB", c("text-transform" = "lowercase"))$value,
+    "ab"
+  )
   expect_identical(pieces("a <code>b</code>")$styles$font_family, "mono")
   expect_identical(pieces("a <mark>b</mark>")$styles$highlight, "#FFFF00")
 })
@@ -135,7 +141,10 @@ test_that("a picture that is elsewhere is never fetched", {
   x <- pieces("a<img src='https://example.org/a.png'>")
   expect_identical(x$value, "a")
   expect_match(x$losses, "not inside the table")
-  expect_match(pieces("a<img src='data:image/webp;base64,AA'>")$losses, "webp")
+  expect_match(
+    pieces("a<img src='data:image/webp;base64,AA'>")$losses,
+    "webp"
+  )
 })
 
 test_that("an SVG is drawn, or named when it cannot be", {

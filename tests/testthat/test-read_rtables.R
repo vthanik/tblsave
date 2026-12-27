@@ -5,7 +5,10 @@ skip_without_rtables <- function() {
 
 adsl <- function() {
   data.frame(
-    ARM = factor(rep(c("Placebo", "Active"), each = 6), c("Placebo", "Active")),
+    ARM = factor(
+      rep(c("Placebo", "Active"), each = 6),
+      c("Placebo", "Active")
+    ),
     SEX = factor(rep(c("F", "M"), 6)),
     SITE = factor(rep(c("S1", "S1", "S2"), 4)),
     AGE = c(61, 72, 55.5, 48, 80, 67, 59, 71, 64, 52, 77, 45.25)
@@ -70,7 +73,11 @@ test_that("numbers with decimal alignment line up, others keep their side", {
   skip_without_rtables()
   spec <- as_tabular(full())
   cells <- docx_cells(full())
-  mean <- vapply(attr(spec@imported$body, "nodes"), \(n) isTRUE(n@decimal), NA)
+  mean <- vapply(
+    attr(spec@imported$body, "nodes"),
+    \(n) isTRUE(n@decimal),
+    NA
+  )
   expect_true(any(mean))
   expect_identical(unique(cells$align[cells$text == "ab"]), "right")
 })
@@ -107,7 +114,9 @@ test_that("a table with only summary rows is saved", {
     rtables::summarize_row_groups(
       "AGE",
       format = "xx",
-      cfun = \(x, labelstr) rtables::in_rows("All" = rtables::rcell(length(x)))
+      cfun = \(x, labelstr) {
+        rtables::in_rows("All" = rtables::rcell(length(x)))
+      }
     )
   tab <- rtables::build_table(layout, adsl())
   expect_length(formatters::do_forced_paginate(tab), 0L)

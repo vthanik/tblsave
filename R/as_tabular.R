@@ -110,7 +110,10 @@ as_tabular <- function(x) {
 .to_tabular.data.frame <- function(x, call) {
   # r2rtf keeps its look in attributes of a plain data frame.
   if (any(startsWith(names(attributes(x)), "rtf_"))) {
-    .lose("dropped", "the look set with r2rtf; its own `write_rtf()` keeps it")
+    .lose(
+      "dropped",
+      "the look set with r2rtf; its own `write_rtf()` keeps it"
+    )
   }
   tabular::tabular(x)
 }

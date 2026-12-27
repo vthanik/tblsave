@@ -80,7 +80,9 @@
   auto <- look[c("margin-left", "margin-right")] %in% "auto"
   if (auto[[1L]] && !auto[[2L]]) {
     .side("right")
-  } else if (!auto[[1L]] && (auto[[2L]] || grepl("^ ?(table|light)", class))) {
+  } else if (
+    !auto[[1L]] && (auto[[2L]] || grepl("^ ?(table|light)", class))
+  ) {
     .side("left")
   }
 }

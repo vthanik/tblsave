@@ -73,7 +73,9 @@ makes <- list(
   sub_zero = \() small(x = c(0, 1, 2)) |> gt::sub_zero(x, zero_text = "nil"),
   sub_small_vals = \() gt::sub_small_vals(num(), y, threshold = 1),
   sub_large_vals = \() gt::sub_large_vals(num(), y, threshold = 10),
-  sub_values = \() gt::sub_values(num(), y, values = 22, replacement = "many"),
+  sub_values = \() {
+    gt::sub_values(num(), y, values = 22, replacement = "many")
+  },
   data_color = \() gt::data_color(num(), y, palette = c("white", "navy")),
   adjust_luminance = \() {
     gt::tab_style(
@@ -185,7 +187,9 @@ makes <- list(
       gt::local_image(picture())
     })
   },
-  test_image = \() gt::tab_header(num(), gt::html(gt::local_image(picture()))),
+  test_image = \() {
+    gt::tab_header(num(), gt::html(gt::local_image(picture())))
+  },
   ggplot_image = NULL,
   web_image = NULL,
   opt_stylize = \() gt::opt_stylize(full(), 3, "blue"),

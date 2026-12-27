@@ -154,7 +154,8 @@ read_tables <- function(file) {
   marked <- vapply(split(cells$header, cells$row), all, NA)
   run <- cumsum(c(TRUE, marked[-1L] != marked[-length(marked)]))
   # A marked row of one cell alone is a group heading, not the labels.
-  labels <- marked & tabulate(match(cells$row, as.numeric(names(marked)))) > 1L
+  labels <- marked &
+    tabulate(match(cells$row, as.numeric(names(marked)))) > 1L
   starts <- marked & !duplicated(run) & run > 1L & run %in% run[labels]
   part <- cumsum(starts)
   parts <- split(cells, part[match(cells$row, as.numeric(names(marked)))])
@@ -328,7 +329,11 @@ read_tables <- function(file) {
     head <- vapply(
       parts,
       \(t) {
-        paste(dim(t$header)[[2L]], paste(t$header, collapse = "\r"), sep = "\r")
+        paste(
+          dim(t$header)[[2L]],
+          paste(t$header, collapse = "\r"),
+          sep = "\r"
+        )
       },
       ""
     )
@@ -346,7 +351,9 @@ read_tables <- function(file) {
 .join_columns <- function(done, part) {
   last <- if (length(done) > 0L) done[[length(done)]]
   if (
-    !is.null(last) && nrow(last$body) == nrow(part$body) && nrow(part$body) > 0L
+    !is.null(last) &&
+      nrow(last$body) == nrow(part$body) &&
+      nrow(part$body) > 0L
   ) {
     # How many columns at the left are the same on both pages?
     n <- min(ncol(last$body), ncol(part$body))

@@ -49,6 +49,10 @@ docx_cells <- function(x, ...) {
 
 docx_cell <- function(cells, text) {
   found <- cells[gsub("\u00a0", " ", cells$text) == text, ]
-  testthat::expect_identical(nrow(found), 1L, label = paste("cells with", text))
+  testthat::expect_identical(
+    nrow(found),
+    1L,
+    label = paste("cells with", text)
+  )
   found
 }

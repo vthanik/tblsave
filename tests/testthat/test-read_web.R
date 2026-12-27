@@ -2,7 +2,9 @@
 
 demo <- data.frame(term = c("Mean", "Median"), n = c(75.2, 6))
 
-quiet <- function(code) suppressWarnings(code, classes = "tblsave_warning_loss")
+quiet <- function(code) {
+  suppressWarnings(code, classes = "tblsave_warning_loss")
+}
 
 widths <- function(spec) {
   cols <- tabular::as_grid(spec)@metadata$cols
@@ -33,7 +35,10 @@ test_that("a plain HTML kable has thin lines and prints its text only once", {
   cells <- docx_cells(knitr::kable(demo, format = "html"))
   expect_identical(docx_cell(cells, "term")$bottom, "DDDDDD")
   expect_identical(docx_cell(cells, "75.2")$size, 10.5)
-  expect_identical(cells$text, c("term", "n", "Mean", "75.2", "Median", "6.0"))
+  expect_identical(
+    cells$text,
+    c("term", "n", "Mean", "75.2", "Median", "6.0")
+  )
 })
 
 test_that("a LaTeX kable says which format to use", {
@@ -218,7 +223,12 @@ test_that("bars in the alignment and lines from the options of xtable count", {
 test_that("a table1 table is saved with its default and its named styles", {
   skip_if_not_installed("table1")
   data <- data.frame(arm = factor(c("A", "A", "B")), age = c(40, 50, 60))
-  tab <- table1::table1(~ age | arm, data, caption = "T", footnote = "A note.")
+  tab <- table1::table1(
+    ~ age | arm,
+    data,
+    caption = "T",
+    footnote = "A note."
+  )
   spec <- as_tabular(tab)
   expect_identical(spec@titles, "T")
   expect_match(spec@footnotes, "A note.")
@@ -232,7 +242,11 @@ test_that("a table1 table is saved with its default and its named styles", {
   lines <- paste(readLines(rtf, warn = FALSE), collapse = " ")
   # 2.5ex of 10 pt is 12.5 pt, 250 twips.
   expect_match(lines, "\\\\clpad[lt]250\\b")
-  zebra <- table1::table1(~ age | arm, data, topclass = "Rtable1-zebra Rtable1")
+  zebra <- table1::table1(
+    ~ age | arm,
+    data,
+    topclass = "Rtable1-zebra Rtable1"
+  )
   expect_identical(docx_cell(docx_cells(zebra), "age")$fill, "EEEEEE")
 })
 
@@ -364,7 +378,10 @@ test_that("a modelsummary table is saved through tinytable", {
 test_that("variables of a style sheet are worked out", {
   known <- c("--a" = "var(--b)", "--b" = "4px 0", "--me" = "var(--me)")
   expect_identical(.css_value("padding: var(--a)", known), "padding: 4px 0")
-  expect_identical(.css_value("var(--no, rgb(1, 2, 3))", known), "rgb(1, 2, 3)")
+  expect_identical(
+    .css_value("var(--no, rgb(1, 2, 3))", known),
+    "rgb(1, 2, 3)"
+  )
   expect_identical(.css_value("calc(1 * 0.1em) solid", known), "0.1em solid")
   expect_identical(.css_value("calc(9px / 2)", known), "4.5px")
   # A variable that names itself ends, and prints nothing odd.

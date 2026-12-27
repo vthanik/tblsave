@@ -27,7 +27,9 @@
   }
   tryCatch(
     xml2::read_xml(bytes, options = c("NOBLANKS", "NONET")),
-    error = \(e) .stop_read("The file is damaged: a part cannot be read.", call)
+    error = \(e) {
+      .stop_read("The file is damaged: a part cannot be read.", call)
+    }
   )
 }
 
@@ -156,7 +158,9 @@
   }
   span <- pmax(whole(cells, "./w:tcPr/w:gridSpan", 1L), 1L)
   before <- whole(rows, "./w:trPr/w:gridBefore", 0L)
-  start <- unlist(lapply(split(span, row), \(s) cumsum(c(0L, s))[seq_along(s)]))
+  start <- unlist(lapply(split(span, row), \(s) {
+    cumsum(c(0L, s))[seq_along(s)]
+  }))
   merged <- .is(
     cells,
     "./w:tcPr/w:vMerge[not(@w:val) or @w:val = 'continue'] | ./w:tcPr/w:hMerge[not(@w:val) or @w:val = 'continue']"

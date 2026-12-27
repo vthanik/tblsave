@@ -102,7 +102,9 @@ test_that("each text setting is read", {
 })
 
 test_that("a setting that paper cannot show is named", {
-  lost <- \(css) .collect(.css_look(.css_parse(css), .root_look()))$losses$what
+  lost <- \(css) {
+    .collect(.css_look(.css_parse(css), .root_look()))$losses$what
+  }
   expect_match(lost("transform: rotate(4deg)"), "transform: rotate")
   expect_match(lost("color: nonsense"), "color: nonsense")
   expect_match(lost("background-color: nonsense"), "background-color")

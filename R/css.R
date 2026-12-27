@@ -449,7 +449,10 @@
   if (has("color")) {
     color <- .css_color(css[["color"]])
     if (is.null(color)) {
-      .lose("dropped", paste0("the CSS setting `color: ", css[["color"]], "`"))
+      .lose(
+        "dropped",
+        paste0("the CSS setting `color: ", css[["color"]], "`")
+      )
     } else {
       out$color <- .css_flatten(color, out$under)
     }

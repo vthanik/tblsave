@@ -81,7 +81,9 @@
     (count[[1L]] > 1L && gap[[1L]] > 1.7 * size && c(count, 1L)[[2L]] == 1L)
   if (nl > 1L) {
     band[[nl]] <- paged[[nl]] ||
-      (count[[nl]] > 1L && gap[[nl - 1L]] > 2 * size && count[[nl - 1L]] == 1L)
+      (count[[nl]] > 1L &&
+        gap[[nl - 1L]] > 2 * size &&
+        count[[nl - 1L]] == 1L)
   }
   many <- which(count > 1L & !band)
   if (length(many) < 2L) {
@@ -168,7 +170,8 @@
     most <- \(k) max(count[inside[row == k]])
     second <- chunks$text[chunks$line %in% inside[row == 2L]]
     if (
-      most(2L) > 1.5 * most(1L) && mean(grepl("^[(,]? *-?[0-9]", second)) < 0.4
+      most(2L) > 1.5 * most(1L) &&
+        mean(grepl("^[(,]? *-?[0-9]", second)) < 0.4
     ) {
       head <- 2L
     }
@@ -266,7 +269,11 @@
   }
   level <- vapply(split(words$base, words$line), stats::median, 0)
   words$line <- match(words$line, as.integer(names(level))[order(level)])
-  words$text[raised] <- paste0(.raised[[1L]], words$text[raised], .raised[[2L]])
+  words$text[raised] <- paste0(
+    .raised[[1L]],
+    words$text[raised],
+    .raised[[2L]]
+  )
   words$raised <- raised
   words[order(words$line, words$left), ]
 }
@@ -296,7 +303,10 @@
 .pdf_columns <- function(chunks, size) {
   chunks <- chunks[order(chunks$left), ]
   reach <- cummax(chunks$right)
-  start <- c(TRUE, chunks$left[-1L] - reach[-nrow(chunks)] > 0.75 * size + 0.5)
+  start <- c(
+    TRUE,
+    chunks$left[-1L] - reach[-nrow(chunks)] > 0.75 * size + 0.5
+  )
   data.frame(
     left = chunks$left[start],
     right = reach[c(which(start)[-1L] - 1L, nrow(chunks))]
@@ -381,7 +391,12 @@
   })
   body <- do.call(rbind, unname(body))
   # Gaps that line up numbers look like spaces: "( 8.1)", "40 , 110".
-  body$text <- gsub("([(\\[]) +(?=[-<]?[.0-9])", "\\1", body$text, perl = TRUE)
+  body$text <- gsub(
+    "([(\\[]) +(?=[-<]?[.0-9])",
+    "\\1",
+    body$text,
+    perl = TRUE
+  )
   body$text <- gsub("(?<=[0-9%]) +(?=[]),;])", "", body$text, perl = TRUE)
   cells <- rbind(spanning, body)
   cells <- cells[order(cells$row, cells$col), ]

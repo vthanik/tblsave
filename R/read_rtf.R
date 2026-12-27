@@ -50,7 +50,8 @@
     before <- page$at[seq_len(k)]
     breaks <- c(
       FALSE,
-      findInterval(before[-1L], sections) != findInterval(before[-k], sections)
+      findInterval(before[-1L], sections) !=
+        findInterval(before[-k], sections)
     )
     # A break stands before the block, `.lines_above()` counts it after one.
     lines <- .lines_above(page$text, last, k, c(breaks[-1L], FALSE))
@@ -83,7 +84,10 @@
       next
     }
     head <- rawToChar(bytes[from:min(from + 15, length(bytes))])
-    word <- regmatches(head, regexpr("^\\\\bin[0-9]+ ?", head, useBytes = TRUE))
+    word <- regmatches(
+      head,
+      regexpr("^\\\\bin[0-9]+ ?", head, useBytes = TRUE)
+    )
     size <- as.numeric(gsub("[^0-9]", "", word))
     end <- min(from + nchar(word, "bytes") - 1 + size, length(bytes))
     keep[from:end] <- FALSE
@@ -214,7 +218,8 @@
   n <- nrow(tokens)
   ends <- .rtf_ends(tokens)
   inside <- \(from, to) {
-    cumsum(tabulate(from, n + 1L) - tabulate(to + 1L, n + 1L))[seq_len(n)] > 0L
+    cumsum(tabulate(from, n + 1L) - tabulate(to + 1L, n + 1L))[seq_len(n)] >
+      0L
   }
   # Unknown groups marked `\*` do not print, except the picture of Word.
   open <- which(tokens$open)
@@ -318,7 +323,9 @@
   out[pair] <- vapply(
     pair,
     \(k) {
-      intToUtf8((point[[k]] - 0xD800) * 1024 + point[[k + 1L]] - 0xDC00 + 65536)
+      intToUtf8(
+        (point[[k]] - 0xD800) * 1024 + point[[k + 1L]] - 0xDC00 + 65536
+      )
     },
     ""
   )
@@ -416,7 +423,12 @@
   # The text of a cell or paragraph runs from the end of the one before.
   mark <- ends | outside
   if (n == 0L || !mark[[n]]) {
-    text[n + 1L, ] <- list(if (n > 0L) max(text$at) + 1L else 1L, "par", NA, "")
+    text[n + 1L, ] <- list(
+      if (n > 0L) max(text$at) + 1L else 1L,
+      "par",
+      NA,
+      ""
+    )
     mark <- c(mark, TRUE)
     outside <- c(outside, TRUE)
     n <- n + 1L
@@ -512,7 +524,13 @@
   })
   cells <- do.call(rbind, parts)
   if (is.null(cells)) {
-    return(data.frame(row = 1L, col = 1L, span = 1L, text = "", header = FALSE))
+    return(data.frame(
+      row = 1L,
+      col = 1L,
+      span = 1L,
+      text = "",
+      header = FALSE
+    ))
   }
   # Columns are the distinct right edges, give or take a point.
   edges <- sort(unique(cells$right))

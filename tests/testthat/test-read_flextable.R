@@ -155,5 +155,9 @@ test_that("a Word field and an equation are reported", {
     j = 1,
     value = flextable::as_paragraph(flextable::as_word_field("PAGE"))
   )
-  expect_warning(as_tabular(tab), "Word field", class = "tblsave_warning_loss")
+  expect_warning(
+    as_tabular(tab),
+    "Word field",
+    class = "tblsave_warning_loss"
+  )
 })

@@ -104,7 +104,9 @@ tblsave <- function(x, file, orientation = NULL, strict = FALSE) {
     tables <- list(tables)
   }
   if (!is.null(orientation)) {
-    tables <- lapply(tables, \(t) tabular::preset(t, orientation = orientation))
+    tables <- lapply(tables, \(t) {
+      tabular::preset(t, orientation = orientation)
+    })
   }
   .report_session(tables)
   tabular::emit(if (length(tables) == 1L) tables[[1L]] else tables, file)

@@ -45,7 +45,10 @@ test_that("tabular tables and data frames pass", {
 test_that("anything else is an error that says what works", {
   expect_error(as_tabular(1), class = "tblsave_error_input")
   expect_snapshot(error = TRUE, as_tabular(1))
-  expect_snapshot(error = TRUE, as_tabular(structure(list(), class = "tfrmt")))
+  expect_snapshot(
+    error = TRUE,
+    as_tabular(structure(list(), class = "tfrmt"))
+  )
 })
 
 test_that("an old or missing package is named", {

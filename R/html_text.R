@@ -87,7 +87,11 @@
         .css_raise(css[["vertical-align"]])
       }
       mark <- switch(tag, sup = "super", sub = "sub", raise %||% script)
-      to <- if (tag == "a") .safe_link(xml2::xml_attr(child, "href")) else link
+      to <- if (tag == "a") {
+        .safe_link(xml2::xml_attr(child, "href"))
+      } else {
+        link
+      }
       block <- tag %in% .block_tags
       if (block) {
         add("\r", at, NULL, NULL)
@@ -96,7 +100,10 @@
         ordered <- identical(xml2::xml_name(xml2::xml_parent(child)), "ol")
         n <- length(xml2::xml_find_all(child, "preceding-sibling::li")) + 1L
         # Browsers push a list to the right by about five spaces a level.
-        level <- length(xml2::xml_find_all(child, "ancestor::ul|ancestor::ol"))
+        level <- length(xml2::xml_find_all(
+          child,
+          "ancestor::ul|ancestor::ol"
+        ))
         bullet <- if (ordered) paste0(n, ".") else "\u2022"
         add(
           paste0(strrep("\u00a0", 5L * level), bullet, " "),

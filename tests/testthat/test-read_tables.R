@@ -207,7 +207,11 @@ sas_page <- function(..., by = NULL) {
   }
   paste0(
     "{\\pard\\par}\n",
-    rtf_row("Protocol: X", "Page {}{ of }{}", def = "\\cellx6800\\cellx13600"),
+    rtf_row(
+      "Protocol: X",
+      "Page {}{ of }{}",
+      def = "\\cellx6800\\cellx13600"
+    ),
     rtf_row("Table 14.1.1", def = "\\cellx13600"),
     rtf_row("", def = "\\cellx10"),
     rtf_row("Safety Set", def = "\\cellx13600"),
@@ -271,7 +275,9 @@ test_that("a table right above another one is not lost", {
 })
 
 test_that("a group heading that is marked as a header stays in its table", {
-  mark <- function(...) sub("trowd", "trowd\\trhdr", rtf_row(...), fixed = TRUE)
+  mark <- function(...) {
+    sub("trowd", "trowd\\trhdr", rtf_row(...), fixed = TRUE)
+  }
   got <- read_tables(rtf(
     mark("Grade", "Placebo"),
     mark("ALT", def = "\\cellx5000"),

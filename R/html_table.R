@@ -59,7 +59,10 @@
 
 # xml2 drops blank text by default, and with it the space in `<b>a</b> <i>b</i>`.
 .parse_html <- function(html) {
-  xml2::read_html(html, options = c("RECOVER", "NOERROR", "NOWARNING", "NONET"))
+  xml2::read_html(
+    html,
+    options = c("RECOVER", "NOERROR", "NOWARNING", "NONET")
+  )
 }
 
 # The cells of `rows` (a node set of <tr>): their nodes, where they start and

@@ -141,7 +141,10 @@
   above <- form$header_section_div
   odd <- setdiff(c(divider, above), c(NA, " ", "-", "\u2014", "_", "="))
   for (mark in odd) {
-    .lose("approximated", paste0("a divider of `", mark, "`, saved as a line"))
+    .lose(
+      "approximated",
+      paste0("a divider of `", mark, "`, saved as a line")
+    )
   }
   ruler <- setdiff(form$horizontal_sep, c("-", "\u2014", "_", "="))
   for (mark in ruler) {
@@ -188,7 +191,11 @@
       align <- form$aligns[i, j]
       if (align %in% c("decimal", "dec_left", "dec_right")) {
         look$decimal <- TRUE
-        align <- c(decimal = "center", dec_left = "left", dec_right = "right")[[
+        align <- c(
+          decimal = "center",
+          dec_left = "left",
+          dec_right = "right"
+        )[[
           align
         ]]
       }

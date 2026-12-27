@@ -62,6 +62,62 @@ footers](rtables_files/figure-html/r_table-page-1.png)
 Notes set with `fnotes_at_path()`, page titles from `page_by` and
 section dividers are kept too.
 
+## tern
+
+tern adds the statistics of clinical tables to rtables. Its tables are
+rtables tables, so they are saved in the same way.
+
+``` r
+
+library(tern)
+
+tern_table <- basic_table(
+  title = "Table 14.2.1",
+  subtitles = "Time to event",
+  show_colcounts = TRUE
+) |>
+  split_cols_by("ARM", ref_group = "A: Drug X") |>
+  surv_time("AVAL", is_event = "is_event", var_labels = "Survival (days)") |>
+  coxph_pairwise(
+    "AVAL",
+    is_event = "is_event",
+    var_labels = "Compared with A: Drug X"
+  ) |>
+  build_table(
+    ex_adtte |>
+      subset(PARAMCD == "OS") |>
+      transform(is_event = CNSR == 0)
+  )
+#> Warning: Non-unique sibling analysis table names. Using Labels instead. Use the table_names argument to analyze to avoid this when analyzing the same variable multiple times.
+#>  occured at (row) path: root
+tern_table
+#> Table 14.2.1
+#> Time to event
+#> 
+#> ————————————————————————————————————————————————————————————————————————————————
+#>                              A: Drug X          B: Placebo       C: Combination 
+#>                               (N=134)            (N=134)            (N=132)     
+#> ————————————————————————————————————————————————————————————————————————————————
+#> Survival (days)                                                                 
+#>   Median                        96.9               92.3               79.2      
+#>     95% CI                 (74.0, 125.3)      (71.2, 102.7)      (55.8, 107.4)  
+#>   25% and 75%-ile           37.5, 184.6        32.6, 174.7        26.3, 155.7   
+#>   Range                   0.5 to 479.2 {1}   0.4 to 395.9 {1}   1.9 to 326.1 {1}
+#> Compared with A: Drug X                                                         
+#>   p-value (log-rank)                              0.8512             0.0918     
+#>   Hazard Ratio                                     1.03               1.30      
+#>   95% CI                                       (0.77, 1.38)       (0.96, 1.75)  
+#> ————————————————————————————————————————————————————————————————————————————————
+#> 
+#> {1} - Censored observation: range minimum
+#> ————————————————————————————————————————————————————————————————————————————————
+```
+
+The saved page:
+
+![The tern table as
+saved](rtables_files/figure-html/tern_table-page-1.png)
+
 ## rlistings
 
 ``` r

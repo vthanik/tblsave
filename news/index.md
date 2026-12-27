@@ -15,6 +15,12 @@
   tables as RTF, DOCX or PDF and keeps their look.
 
 - [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  keeps the look of gtExtras tables: bars, dots, coloured boxes and rank
+  icons print as pictures, text that a theme hides stays hidden, and
+  text that shows only under the mouse is named in a warning
+  ([\#3](https://github.com/vthanik/tblsave/issues/3)).
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
   also saves tables made with kable, kableExtra, tinytable,
   modelsummary, table1, formattable, xtable, htmlTable, tables and
   tableone, and a table in
@@ -34,6 +40,12 @@
   keeps an indent that gt gives in percent, the lines that tidytlg draws
   around its title and notes, and the thin row of a gt group without a
   label.
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  writes a formula of a gt table on one line, with its letters raised
+  and lowered, where it used to print the formula three times over. An
+  equation of a flextable prints as its source text, not as `NA`
+  ([\#5](https://github.com/vthanik/tblsave/issues/5)).
 
 - [`as_tabular()`](https://vthanik.github.io/tblsave/reference/as_tabular.md)
   turns such a table into a tabular table, to change its pages before

@@ -44,6 +44,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Files</h6></li>
     <li><a class="dropdown-item" href="../articles/pages.html">Several tables, and changing the page</a></li>
     <li><a class="dropdown-item" href="../articles/read-back.html">Reading a file back</a></li>
+    <li><a class="dropdown-item" href="../articles/questions.html">Questions people ask</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -134,10 +135,67 @@
 </div>
 </div>
 <p>Notes set with <code>fnotes_at_path()</code>, page titles from <code>page_by</code> and section dividers are kept too.</p>
+</section><section class="level2"><h2 id="tern">tern<a class="anchor" aria-label="anchor" href="#tern"></a>
+</h2>
+<p>tern adds the statistics of clinical tables to rtables. Its tables are rtables tables, so they are saved in the same way.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pharmaverse.github.io/tern/" class="external-link">tern</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tern_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://insightsengineering.github.io/rtables/latest-tag/reference/basic_table.html" class="external-link">basic_table</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"Table 14.2.1"</span>,</span>
+<span>  subtitles <span class="op">=</span> <span class="st">"Time to event"</span>,</span>
+<span>  show_colcounts <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://insightsengineering.github.io/rtables/latest-tag/reference/split_cols_by.html" class="external-link">split_cols_by</a></span><span class="op">(</span><span class="st">"ARM"</span>, ref_group <span class="op">=</span> <span class="st">"A: Drug X"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://pharmaverse.github.io/tern/latest-tag/reference/survival_time.html" class="external-link">surv_time</a></span><span class="op">(</span><span class="st">"AVAL"</span>, is_event <span class="op">=</span> <span class="st">"is_event"</span>, var_labels <span class="op">=</span> <span class="st">"Survival (days)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://pharmaverse.github.io/tern/latest-tag/reference/survival_coxph_pairwise.html" class="external-link">coxph_pairwise</a></span><span class="op">(</span></span>
+<span>    <span class="st">"AVAL"</span>,</span>
+<span>    is_event <span class="op">=</span> <span class="st">"is_event"</span>,</span>
+<span>    var_labels <span class="op">=</span> <span class="st">"Compared with A: Drug X"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://insightsengineering.github.io/rtables/latest-tag/reference/build_table.html" class="external-link">build_table</a></span><span class="op">(</span></span>
+<span>    <span class="va">ex_adtte</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">PARAMCD</span> <span class="op">==</span> <span class="st">"OS"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>is_event <span class="op">=</span> <span class="va">CNSR</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Non-unique sibling analysis table names. Using Labels instead. Use the table_names argument to analyze to avoid this when analyzing the same variable multiple times.</span></span>
+<span><span class="co">#&gt;  occured at (row) path: root</span></span>
+<span><span class="va">tern_table</span></span>
+<span><span class="co">#&gt; Table 14.2.1</span></span>
+<span><span class="co">#&gt; Time to event</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ————————————————————————————————————————————————————————————————————————————————</span></span>
+<span><span class="co">#&gt;                              A: Drug X          B: Placebo       C: Combination </span></span>
+<span><span class="co">#&gt;                               (N=134)            (N=134)            (N=132)     </span></span>
+<span><span class="co">#&gt; ————————————————————————————————————————————————————————————————————————————————</span></span>
+<span><span class="co">#&gt; Survival (days)                                                                 </span></span>
+<span><span class="co">#&gt;   Median                        96.9               92.3               79.2      </span></span>
+<span><span class="co">#&gt;     95% CI                 (74.0, 125.3)      (71.2, 102.7)      (55.8, 107.4)  </span></span>
+<span><span class="co">#&gt;   25% and 75%-ile           37.5, 184.6        32.6, 174.7        26.3, 155.7   </span></span>
+<span><span class="co">#&gt;   Range                   0.5 to 479.2 {1}   0.4 to 395.9 {1}   1.9 to 326.1 {1}</span></span>
+<span><span class="co">#&gt; Compared with A: Drug X                                                         </span></span>
+<span><span class="co">#&gt;   p-value (log-rank)                              0.8512             0.0918     </span></span>
+<span><span class="co">#&gt;   Hazard Ratio                                     1.03               1.30      </span></span>
+<span><span class="co">#&gt;   95% CI                                       (0.77, 1.38)       (0.96, 1.75)  </span></span>
+<span><span class="co">#&gt; ————————————————————————————————————————————————————————————————————————————————</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; {1} - Censored observation: range minimum</span></span>
+<span><span class="co">#&gt; ————————————————————————————————————————————————————————————————————————————————</span></span></code></pre></div>
+</div>
+<p>The saved page:</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img src="rtables_files/figure-html/tern_table-page-1.png" class="quarto-figure quarto-figure-center" style="width:55.0%" alt="The tern table as saved"></p>
+</figure>
+</div>
+</div>
+</div>
 </section><section class="level2"><h2 id="rlistings">rlistings<a class="anchor" aria-label="anchor" href="#rlistings"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://insightsengineering.github.io/rlistings/" class="external-link">rlistings</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">listing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rlistings/man/listings.html" class="external-link">as_listing</a></span><span class="op">(</span></span>

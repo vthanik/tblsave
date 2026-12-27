@@ -36,7 +36,8 @@ Both also install the development version of
 | Made with | Note |
 |----|----|
 | gt, gtsummary, tfrmt |  |
-| rtables, rlistings | They hold no fonts or colours; you get Arial 9 and thin lines |
+| gtExtras | Its bars and dots are saved as pictures. Pictures from the web are left out, with a warning |
+| rtables, rlistings, tern | They hold no fonts or colours; you get Arial 9 and thin lines |
 | flextable, huxtable |  |
 | kable, kableExtra | Use `format = "html"` or Markdown, not LaTeX |
 | tinytable, modelsummary |  |

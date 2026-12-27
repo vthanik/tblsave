@@ -70,6 +70,37 @@ The saved page:
 ![The gtsummary table as
 saved](gt_files/figure-html/summary_table-page-1.png)
 
+## gtExtras
+
+Bars, dots and small plots are drawn as pictures.
+
+``` r
+
+library(gtExtras)
+
+response <- data.frame(
+  Arm = c("Placebo", "Low dose", "High dose"),
+  Subjects = c(86, 84, 84),
+  Response = c(21, 48, 63)
+)
+extras_table <- gt(response) |>
+  gt_theme_guardian() |>
+  gt_plt_bar_pct(Response, scaled = TRUE, fill = "steelblue", labels = TRUE)
+extras_table
+```
+
+[TABLE]
+
+The saved page:
+
+![The gtExtras table as
+saved](gt_files/figure-html/extras_table-page-1.png)
+
+Pictures from the web are left out, because
+[`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+downloads nothing. Text that shows only under the mouse cannot be
+printed. A warning names both.
+
 ## tfrmt
 
 ``` r

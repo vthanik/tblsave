@@ -4,6 +4,8 @@
 
 * `table_to_df()`, a script you can copy into any project, turns a gt, gtsummary, tfrmt, rtables or rlistings table into a data frame that keeps the header, N, titles, notes and the look of each cell.
 
+* `table_to_df()` keeps a space that stands between two tags, as in `n<sup>2</sup> <b>y</b>`, which used to print as `n^2y` (#8).
+
 * `tblsave()` saves gt, gtsummary, tfrmt, rtables, rlistings, flextable and huxtable tables as RTF, DOCX or PDF and keeps their look.
 
 * `tblsave()` keeps the look of gtExtras tables: bars, dots, coloured boxes and rank icons print as pictures, text that a theme hides stays hidden, and text that shows only under the mouse is named in a warning (#3).

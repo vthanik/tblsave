@@ -113,6 +113,14 @@ test_that("a look in pieces is read piece by piece", {
   expect_identical(c(note$font_size, note$align), c("13px", "left"))
 })
 
+test_that("a space between two tags is kept (#8)", {
+  df <- data.frame(a = c("n^2^ **y**", "*p* **q**")) |>
+    gt::gt() |>
+    gt::fmt_markdown(a) |>
+    table_to_df()
+  expect_identical(c(df$a), c("n^2 y", "p q"))
+})
+
 test_that("a hidden header is still read, and a table without rows works", {
   hidden <- gt::tab_options(rich(), column_labels.hidden = TRUE)
   expect_identical(

@@ -1,7 +1,7 @@
 # ---
 # repo: vthanik/tblsave
 # file: standalone-table-to-df.R
-# last-updated: 2026-12-27
+# last-updated: 2026-12-28
 # license: https://unlicense.org
 # imports: [gt, xml2]
 # ---
@@ -117,7 +117,7 @@ table_to_df <- function(x, ...) {
     xml2::read_html(
       html,
       encoding = "UTF-8",
-      options = c("NOBLANKS", "HUGE")
+      options = c("RECOVER", "NOERROR", "HUGE")
     ),
     "//table"
   )

@@ -14,6 +14,8 @@
 
 * `tblsave()` makes a table that is wider than the page smaller, or splits its columns over pages with the first column on each, where it used to cut off the edges.
 
+* `tblsave()` keeps the mass number and the atomic number of an isotope on one line, raised and lowered, where they used to take two lines (#12).
+
 * `tblsave()` keeps the line under a column spanner and the small capitals of a table that the Python package great_tables wrote, and no longer warns of a scroll box that cuts nothing off (#10).
 
 * `tblsave()` names a look-alike for Courier, Times, Helvetica and Arial, so that a computer without the font, such as most Linux servers, prints a font of the same widths and not a serif one.

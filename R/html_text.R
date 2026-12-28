@@ -141,6 +141,12 @@
         }
         next
       }
+      pair <- .stacked(child, css)
+      if (!is.null(pair)) {
+        add(pair[[1L]], at, "super", link)
+        add(pair[[2L]], at, "sub", link)
+        next
+      }
       inside <- .css_look(.tag_css(tag, css), at)
       raise <- if ("vertical-align" %in% names(css)) {
         .css_raise(css[["vertical-align"]])
@@ -287,6 +293,19 @@
     strrep("\u2007", nchar(text))
   } else {
     strrep("\u00a0", 2L * nchar(text))
+  }
+}
+
+# Two small numbers above each other, as the two of an isotope, or NULL.
+.stacked <- function(node, css) {
+  parts <- xml2::xml_contents(node)
+  if (
+    identical(unname(css["display"]), "inline-block") &&
+      "vertical-align" %in% names(css) &&
+      identical(.css_raise(css[["vertical-align"]]), "sub") &&
+      identical(xml2::xml_name(parts), c("text", "br", "text"))
+  ) {
+    trimws(xml2::xml_text(parts[c(1L, 3L)]))
   }
 }
 

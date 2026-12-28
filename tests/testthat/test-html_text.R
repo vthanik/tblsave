@@ -398,3 +398,19 @@ test_that("a coloured box without rsvg is named as lost (#3)", {
   x <- pieces("<div style='height: 9px; width: 9px; background: red'></div>")
   expect_match(x$losses, "install the rsvg package")
 })
+
+test_that("a mass number above an atomic number is raised (#12)", {
+  # So gt and great_tables write the numbers of an isotope.
+  pair <- paste0(
+    "<span style='display:inline-block;font-size:60%;vertical-align:-0.25em'>",
+    "14<br>6</span>C"
+  )
+  x <- pieces(pair)
+  expect_identical(texts(x), c("14", "6", "C"))
+  expect_identical(
+    lapply(x$value, `[[`, "script"),
+    list("super", "sub", NULL)
+  )
+  level <- sub("vertical-align:-0.25em", "", pair, fixed = TRUE)
+  expect_true("\n" %in% texts(pieces(level)))
+})

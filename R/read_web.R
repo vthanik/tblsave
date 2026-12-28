@@ -228,16 +228,7 @@
       trimws(text[[2L]])
     }
   }
-  # `calc(1 * 0.1em)` and `calc(8px / 2)`.
-  sum <- "calc\\(\\s*([0-9.]+)([a-z%]*)\\s*([*/])\\s*([0-9.]+)([a-z%]*)\\s*\\)"
-  at <- gregexpr(sum, x)
-  regmatches(x, at) <- lapply(regmatches(x, at), \(found) {
-    part <- \(n) sub(sum, paste0("\\", n), found)
-    a <- as.numeric(part(1L))
-    b <- as.numeric(part(4L))
-    paste0(ifelse(part(3L) == "*", a * b, a / b), part(2L), part(5L))
-  })
-  x
+  .css_calc(x)
 }
 
 # tinytable draws its lines beside the cell, from variables of the cell.

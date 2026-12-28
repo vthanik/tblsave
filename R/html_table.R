@@ -51,6 +51,7 @@
     strike = FALSE,
     align = "left",
     transform = "none",
+    small_caps = FALSE,
     wrap = TRUE,
     pre = FALSE,
     indent = 0
@@ -186,7 +187,7 @@
   text <- unlist(lapply(parts, \(p) xml2::xml_text(p$nodes)))
   shape <- vapply(
     looks,
-    \(l) l$transform != "none" || l$pre || .is_hidden(l),
+    \(l) l$transform != "none" || l$small_caps || l$pre || .is_hidden(l),
     NA
   )[look]
   room <- .column_room(table, nc, j, cs, text, looks, look)

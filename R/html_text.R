@@ -26,6 +26,18 @@
 .html_pieces <- function(node, look, styles, room = 72) {
   pieces <- list()
   add <- function(text, at, script, link) {
+    if (isTRUE(at$small_caps)) {
+      # Capitals for all, those of small letters at 80 % of the size.
+      small <- at
+      small$small_caps <- at$small_caps <- FALSE
+      small$font_size <- 0.8 * at$font_size
+      parts <- regmatches(text, gregexpr("[[:lower:]]+|[^[:lower:]]+", text))
+      for (part in parts[[1L]]) {
+        low <- grepl("^[[:lower:]]", part)
+        add(toupper(part), if (low) small else at, script, link)
+      }
+      return()
+    }
     pieces[[length(pieces) + 1L]] <<- list(
       text = text,
       look = at,

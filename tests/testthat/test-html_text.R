@@ -106,6 +106,21 @@ test_that("case changes and code are read", {
   expect_identical(pieces("a <mark>b</mark>")$styles$highlight, "#FFFF00")
 })
 
+test_that("small capitals are capitals of a smaller size (#10)", {
+  got <- pieces("<b>Kitchener</b> 2", c("font-variant" = "small-caps"))
+  text <- vapply(got$value, `[[`, "", "text")
+  expect_identical(paste(text, collapse = ""), "KITCHENER 2")
+  expect_identical(text[1:2], c("K", "ITCHENER"))
+  size <- got$styles$font_size
+  expect_equal(size[!is.na(size)], 12 * 0.8)
+  # Text inside may switch it off again.
+  off <- pieces(
+    "<i style='font-variant: normal'>Ab</i>",
+    c("font-variant" = "small-caps")
+  )
+  expect_identical(off$value[[1L]]$text, "Ab")
+})
+
 test_that("comments, scripts and controls do not print", {
   expect_identical(pieces("a<!-- x --><script>stop()</script>")$value, "a")
   expect_match(pieces("a<button>b</button>")$losses, "<button>")

@@ -67,12 +67,23 @@
   if (has("//table//*[@data-toggle]")) {
     .lose("dropped", "a text that shows under the mouse")
   }
-  if (has("//div[contains(@style, 'overflow')][.//table]")) {
+  around <- xml2::xml_find_all(
+    doc,
+    "//div[contains(@style, 'overflow')][.//table]"
+  )
+  if (any(vapply(xml2::xml_attr(around, "style"), .has_size, NA))) {
     .lose("dropped", "the scroll box around the table")
   }
   if (has("//table//i[@class and not(node())]")) {
     .lose("dropped", "an icon from a web font")
   }
+}
+
+# A box without a size of its own is as large as its table: nothing scrolls.
+.has_size <- function(style) {
+  css <- .css_parse(style)
+  size <- css[names(css) %in% c("width", "height", "max-width", "max-height")]
+  any(!size %in% c("auto", "none", "100%"))
 }
 
 # kableExtra centres a table with margins; without them it asked for the left.
@@ -160,11 +171,14 @@
 
   # A box that fills its cell gives the cell its look. A box as long as its
   # number is large is a bar; paper gets its colour behind the text.
-  box <- tag == "span" & grepl("display: *block", own)
+  # great_tables draws the line below a spanner on a box as wide as the cell.
+  coloured <- grepl("background", own)
+  inline <- tag == "span" & grepl("inline-block", own)
+  box <- tag == "span" &
+    grepl("display: *block", own) |
+    inline & !coloured & grepl("(^|;) *width: *100%", own)
   xml2::xml_set_name(nodes[box], "div")
-  bar <- tag == "span" &
-    grepl("inline-block", own) &
-    grepl("width: *[0-9]", own)
+  bar <- inline & coloured & grepl("width: *[0-9]", own)
   if (any(bar)) {
     .lose(
       "approximated",

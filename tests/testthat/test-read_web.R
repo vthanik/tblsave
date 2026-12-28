@@ -408,6 +408,40 @@ test_that("a shadow that draws a line becomes a line", {
   expect_identical(docx_cell(cells, "x")$bottom, "000000")
 })
 
+# ---- great_tables, the Python package ----
+
+as_html <- function(...) {
+  structure(paste0(...), class = c("html", "character"))
+}
+
+test_that("a box as wide as its cell keeps its line (#10)", {
+  box <- "display:inline-block;width:100%;border-bottom:2px solid #D3D3D3"
+  html <- as_html(
+    "<table><thead><tr><th colspan='2'><span style='",
+    box,
+    "'>Drug</span></th></tr></thead><tbody><tr><td>1</td><td>2</td></tr>",
+    "</tbody></table>"
+  )
+  expect_no_warning(cells <- docx_cells(html))
+  expect_identical(docx_cell(cells, "Drug")$bottom, "D3D3D3")
+  # The same box with a colour is a bar, which has no line.
+  bar <- sub("border-bottom", "background-color:red;border-bottom", html)
+  expect_warning(as_tabular(as_html(bar)), "a bar behind a number")
+})
+
+test_that("only a scroll box with a size is named as lost (#10)", {
+  table <- "<table><tr><td>x</td></tr></table>"
+  open <- "<div style='overflow-x:auto;overflow-y:auto;width:auto;height:auto'>"
+  expect_no_warning(as_tabular(as_html(open, table, "</div>")))
+  for (size in c("height:200px", "max-height: 20em", "width:50%")) {
+    small <- paste0("<div style='overflow:auto;", size, "'>")
+    expect_warning(as_tabular(as_html(small, table, "</div>")), "scroll box")
+  }
+  # A line as high as this does not cut anything off.
+  high <- "<div style='overflow:auto;line-height:20px;border-width:2px'>"
+  expect_no_warning(as_tabular(as_html(high, table, "</div>")))
+})
+
 # ---- tableone ----
 
 test_that("a tableone table is saved as it prints", {

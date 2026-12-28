@@ -36,6 +36,17 @@
   off the edges.
 
 - [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  keeps the mass number and the atomic number of an isotope on one line,
+  raised and lowered, where they used to take two lines
+  ([\#12](https://github.com/vthanik/tblsave/issues/12)).
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  keeps the line under a column spanner and the small capitals of a
+  table that the Python package great_tables wrote, and no longer warns
+  of a scroll box that cuts nothing off
+  ([\#10](https://github.com/vthanik/tblsave/issues/10)).
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
   names a look-alike for Courier, Times, Helvetica and Arial, so that a
   computer without the font, such as most Linux servers, prints a font
   of the same widths and not a serif one.

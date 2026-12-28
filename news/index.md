@@ -10,6 +10,10 @@
   gtsummary, tfrmt, rtables or rlistings table into a data frame that
   keeps the header, N, titles, notes and the look of each cell.
 
+- `table_to_df()` keeps a space that stands between two tags, as in
+  `n<sup>2</sup> <b>y</b>`, which used to print as `n^2y`
+  ([\#8](https://github.com/vthanik/tblsave/issues/8)).
+
 - [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
   saves gt, gtsummary, tfrmt, rtables, rlistings, flextable and huxtable
   tables as RTF, DOCX or PDF and keeps their look.

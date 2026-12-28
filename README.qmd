@@ -134,9 +134,9 @@ tblsave(demography, "table-1.rtf", strict = TRUE)
 
 ## How it compares
 
-We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package's own function and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
+We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package's own function ("own" in the tables below) and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
 
-| Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
+| Table from | Word, own | Word, tblsave | RTF, own | RTF, tblsave |
 |---|---|---|---|---|
 | gt 1.4.0 | 11 of 18 | 18 of 18 | 5 of 18 | 18 of 18 |
 | flextable 0.10.5 | 21 of 21 | 21 of 21 | 20 of 21 | 21 of 21 |
@@ -146,7 +146,7 @@ So the gain is large for gt and small for the other two. If you use flextable an
 
 Time to save 1,000 rows and 6 columns on a Mac mini M4:
 
-| Table made with | Own Word file | `tblsave` Word file | Own RTF file | `tblsave` RTF file |
+| Table from | Word, own | Word, tblsave | RTF, own | RTF, tblsave |
 |---|---|---|---|---|
 | gt | 18.4 s | 2.0 s | 2.3 s | 1.8 s |
 | flextable | 5.9 s | 9.5 s | 0.8 s | 9.5 s |

@@ -42,6 +42,12 @@
   label.
 
 - [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
+  works out sums in a style, such as `text-indent: calc(17px * 3)`,
+  which the Python package great_tables writes. Such an indent or
+  padding was dropped
+  ([\#6](https://github.com/vthanik/tblsave/issues/6)).
+
+- [`tblsave()`](https://vthanik.github.io/tblsave/reference/tblsave.md)
   writes a formula of a gt table on one line, with its letters raised
   and lowered, where it used to print the formula three times over. An
   equation of a flextable prints as its source text, not as `NA`

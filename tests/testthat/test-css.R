@@ -36,7 +36,6 @@ test_that("lengths come out in points", {
   expect_identical(.css_length("2ch", 10), 10)
   expect_identical(.css_length("0"), 0)
   expect_identical(.css_length("4"), NA_real_)
-  expect_identical(.css_length("calc(1px + 2px)"), NA_real_)
   expect_identical(.css_length("4vw"), NA_real_)
   expect_identical(.css_width(c("thin", "2px")), c(0.75, 1.5))
   expect_identical(.css_font_size("medium", 10), 12)
@@ -101,6 +100,22 @@ test_that("each text setting is read", {
   expect_false(look("font-weight: initial")$bold)
 })
 
+test_that("a sum in a style is worked out (#6)", {
+  # great_tables writes the deeper indents of the row names this way.
+  look <- \(css) .css_look(.css_parse(css), .root_look())
+  expect_equal(look("text-indent: calc(17px * 3)")$indent, 51 * 0.75)
+  expect_identical(.css_calc("calc(3 * 5px)"), "15px")
+  expect_identical(.css_calc("calc(4px - 1px) 5px"), "3px 5px")
+  expect_identical(.css_calc("calc(1px + 2px)"), "3px")
+  expect_identical(.css_calc("calc(9px / 2)"), "4.5px")
+  expect_identical(.css_calc("calc(1px - 4px)"), "-3px")
+  expect_identical(.css_calc("calc(-1 * 4px)"), "-4px")
+  # Two units, or two lengths multiplied, have no answer here.
+  expect_identical(.css_calc("calc(1px + 2em)"), "calc(1px + 2em)")
+  expect_identical(.css_calc("calc(2px * 2px)"), "calc(2px * 2px)")
+  expect_identical(.css_calc("calc(100% - 4px)"), "calc(100% - 4px)")
+})
+
 test_that("a setting that paper cannot show is named", {
   lost <- \(css) {
     .collect(.css_look(.css_parse(css), .root_look()))$losses$what
@@ -110,7 +125,7 @@ test_that("a setting that paper cannot show is named", {
   expect_match(lost("background-color: nonsense"), "background-color")
   expect_match(lost("text-decoration: overline"), "overline")
   expect_match(lost("font-weight: 300"), "300, saved as normal")
-  expect_match(lost("line-height: calc(1px)"), "line-height")
+  expect_match(lost("line-height: calc(1px + 1em)"), "line-height")
   # Settings for the web page alone, or that say nothing.
   expect_length(lost("cursor: pointer; opacity: auto; width: 4px"), 0L)
 })

@@ -35,6 +35,7 @@
   name <- tolower(trimws(sub(":.*", "", parts)))
   value <- trimws(sub("^[^:]*:", "", parts))
   value <- sub("\\s*!\\s*important$", "", value, ignore.case = TRUE)
+  value <- .css_calc(value)
   out <- character()
   for (k in seq_along(name)) {
     one <- .css_longhand(name[[k]], value[[k]])
@@ -86,6 +87,31 @@
     name <- "text-decoration"
   }
   stats::setNames(value, name)
+}
+
+# `calc(1 * 0.1em)`, `calc(17px * 3)` and `calc(5px + 1px)` worked out. A sum
+# of two units, such as `calc(100% - 4px)`, stays as it is.
+.css_calc <- function(x) {
+  sum <- paste0(
+    "calc\\(\\s*(-?[0-9.]+)([a-z%]*)\\s*([-+*/])",
+    "\\s*(-?[0-9.]+)([a-z%]*)\\s*\\)"
+  )
+  at <- gregexpr(sum, x)
+  regmatches(x, at) <- lapply(regmatches(x, at), \(found) {
+    part <- \(n) sub(sum, paste0("\\", n), found)
+    a <- as.numeric(part(1L))
+    b <- as.numeric(part(4L))
+    unit <- part(2L)
+    other <- part(5L)
+    sign <- part(3L)
+    adds <- sign %in% c("+", "-")
+    known <- ifelse(adds, unit == other, !nzchar(unit) | !nzchar(other))
+    value <- ifelse(sign == "+", a + b, a - b)
+    value <- ifelse(sign == "*", a * b, value)
+    value <- ifelse(sign == "/", a / b, value)
+    ifelse(known, paste0(value, unit, ifelse(adds, "", other)), found)
+  })
+  x
 }
 
 # A length in points; NA when it is not one. `base` is what "%" and "em"

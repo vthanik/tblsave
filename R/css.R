@@ -371,6 +371,7 @@
     "strike",
     "align",
     "transform",
+    "small_caps",
     "wrap",
     "pre",
     "indent",
@@ -445,6 +446,9 @@
       if (keep) {
         out$transform <- low
       }
+    } else if (name == "font-variant") {
+      keep <- low %in% c("normal", "none", "small-caps")
+      out$small_caps <- low == "small-caps"
     } else if (name == "white-space") {
       out$wrap <- !low %in% c("nowrap", "pre")
       out$pre <- low %in% c("pre", "pre-wrap", "pre-line", "break-spaces")

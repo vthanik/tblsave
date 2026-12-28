@@ -106,6 +106,21 @@ test_that("case changes and code are read", {
   expect_identical(pieces("a <mark>b</mark>")$styles$highlight, "#FFFF00")
 })
 
+test_that("small capitals are capitals of a smaller size (#10)", {
+  got <- pieces("<b>Kitchener</b> 2", c("font-variant" = "small-caps"))
+  text <- vapply(got$value, `[[`, "", "text")
+  expect_identical(paste(text, collapse = ""), "KITCHENER 2")
+  expect_identical(text[1:2], c("K", "ITCHENER"))
+  size <- got$styles$font_size
+  expect_equal(size[!is.na(size)], 12 * 0.8)
+  # Text inside may switch it off again.
+  off <- pieces(
+    "<i style='font-variant: normal'>Ab</i>",
+    c("font-variant" = "small-caps")
+  )
+  expect_identical(off$value[[1L]]$text, "Ab")
+})
+
 test_that("comments, scripts and controls do not print", {
   expect_identical(pieces("a<!-- x --><script>stop()</script>")$value, "a")
   expect_match(pieces("a<button>b</button>")$losses, "<button>")
@@ -382,4 +397,20 @@ test_that("a coloured box without rsvg is named as lost (#3)", {
   local_mocked_bindings(is_installed = \(...) FALSE, .package = "rlang")
   x <- pieces("<div style='height: 9px; width: 9px; background: red'></div>")
   expect_match(x$losses, "install the rsvg package")
+})
+
+test_that("a mass number above an atomic number is raised (#12)", {
+  # So gt and great_tables write the numbers of an isotope.
+  pair <- paste0(
+    "<span style='display:inline-block;font-size:60%;vertical-align:-0.25em'>",
+    "14<br>6</span>C"
+  )
+  x <- pieces(pair)
+  expect_identical(texts(x), c("14", "6", "C"))
+  expect_identical(
+    lapply(x$value, `[[`, "script"),
+    list("super", "sub", NULL)
+  )
+  level <- sub("vertical-align:-0.25em", "", pair, fixed = TRUE)
+  expect_true("\n" %in% texts(pieces(level)))
 })

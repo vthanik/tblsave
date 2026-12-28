@@ -26,6 +26,18 @@
 .html_pieces <- function(node, look, styles, room = 72) {
   pieces <- list()
   add <- function(text, at, script, link) {
+    if (isTRUE(at$small_caps)) {
+      # Capitals for all, those of small letters at 80 % of the size.
+      small <- at
+      small$small_caps <- at$small_caps <- FALSE
+      small$font_size <- 0.8 * at$font_size
+      parts <- regmatches(text, gregexpr("[[:lower:]]+|[^[:lower:]]+", text))
+      for (part in parts[[1L]]) {
+        low <- grepl("^[[:lower:]]", part)
+        add(toupper(part), if (low) small else at, script, link)
+      }
+      return()
+    }
     pieces[[length(pieces) + 1L]] <<- list(
       text = text,
       look = at,
@@ -127,6 +139,12 @@
         if (identical(unname(css["float"]), "left")) {
           pieces <<- .to_front(pieces, start, before)
         }
+        next
+      }
+      pair <- .stacked(child, css)
+      if (!is.null(pair)) {
+        add(pair[[1L]], at, "super", link)
+        add(pair[[2L]], at, "sub", link)
         next
       }
       inside <- .css_look(.tag_css(tag, css), at)
@@ -275,6 +293,19 @@
     strrep("\u2007", nchar(text))
   } else {
     strrep("\u00a0", 2L * nchar(text))
+  }
+}
+
+# Two small numbers above each other, as the two of an isotope, or NULL.
+.stacked <- function(node, css) {
+  parts <- xml2::xml_contents(node)
+  if (
+    identical(unname(css["display"]), "inline-block") &&
+      "vertical-align" %in% names(css) &&
+      identical(.css_raise(css[["vertical-align"]]), "sub") &&
+      identical(xml2::xml_name(parts), c("text", "br", "text"))
+  ) {
+    trimws(xml2::xml_text(parts[c(1L, 3L)]))
   }
 }
 

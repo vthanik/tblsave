@@ -63,6 +63,9 @@ reference:
 - title: Read a file back
   contents:
   - read_tables
+- title: Turn a table into a data frame
+  contents:
+  - table_to_df
 
 articles:
 - title: Tables made with

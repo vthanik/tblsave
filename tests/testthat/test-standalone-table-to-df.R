@@ -215,3 +215,10 @@ test_that("anything else is refused by name", {
     "not an object of class data.frame"
   )
 })
+
+test_that("the package exports table_to_df(), and a copied file does not (#14)", {
+  expect_true("table_to_df" %in% getNamespaceExports("tblsave"))
+  skip_if_not(file.exists(test_path("../../R/standalone-table-to-df.R")))
+  file <- readLines(test_path("../../R/standalone-table-to-df.R"))
+  expect_false(any(grepl("^#' *@", file)))
+})

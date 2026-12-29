@@ -99,16 +99,10 @@ RTF and DOCX files hold real cells, so they can be trusted. PDF files do not: th
 
 ## Get a data frame from a finished table
 
-You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its contents as a plain data frame. One script does that, and it works without tblsave. Copy it into your project:
+You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its contents as a plain data frame. `table_to_df()` does that:
 
 ``` r
-usethis::use_standalone("vthanik/tblsave", "table-to-df")
-```
-
-You can also download [`standalone-table-to-df.R`](https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R) and run `source()` on it. Then:
-
-``` r
-df <- table_to_df(my_table)
+df <- tblsave::table_to_df(my_table)
 attr(df, "columns")    # header labels, N and spanners
 attr(df, "titles")     # titles and subtitles
 attr(df, "footnotes")  # notes, and the cells that carry their marks
@@ -116,6 +110,14 @@ attr(df, "cells")      # every printed cell with its colours, font and borders
 ```
 
 Each printed row is one row of `df`, with the group and the parent label beside it. A list or a `gt_group` gives a list of data frames. rtables objects hold no colours, so for those you get the alignment and the indent only.
+
+The function also works without tblsave, as one file that you copy into your project:
+
+``` r
+usethis::use_standalone("vthanik/tblsave", "table-to-df")
+```
+
+Or download [`standalone-table-to-df.R`](https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R) and run `source()` on it.
 
 ## What you are told
 
@@ -129,21 +131,21 @@ tblsave(demography, "table-1.rtf", strict = TRUE)
 
 We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package’s own function (“own” in the tables below) and with `tblsave()`. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.
 
-| Table from | Word, own | Word, tblsave | RTF, own | RTF, tblsave |
-|----|----|----|----|----|
-| gt 1.4.0 | 11 of 18 | 18 of 18 | 5 of 18 | 18 of 18 |
-| flextable 0.10.5 | 21 of 21 | 21 of 21 | 20 of 21 | 21 of 21 |
-| huxtable 6.0.2 | 15 of 17 | 17 of 17 | 16 of 17 | 17 of 17 |
+| Table from       | Word, own | Word, tblsave | RTF, own | RTF, tblsave |
+|------------------|-----------|---------------|----------|--------------|
+| gt 1.4.0         | 11 of 18  | 18 of 18      | 5 of 18  | 18 of 18     |
+| flextable 0.10.5 | 21 of 21  | 21 of 21      | 20 of 21 | 21 of 21     |
+| huxtable 6.0.2   | 15 of 17  | 17 of 17      | 16 of 17 | 17 of 17     |
 
 So the gain is large for gt and small for the other two. If you use flextable and only need Word files, its own `save_as_docx()` already does the job. officer has no row here because its `body_add_table()` cannot style a single cell; flextable is the package that adds this to officer.
 
 Time to save 1,000 rows and 6 columns on a Mac mini M4:
 
-| Table from | Word, own | Word, tblsave | RTF, own | RTF, tblsave |
-|----|----|----|----|----|
-| gt | 18.4 s | 2.0 s | 2.3 s | 1.8 s |
-| flextable | 5.9 s | 9.5 s | 0.8 s | 9.5 s |
-| huxtable | 10.5 s | 1.6 s | under 0.1 s | 1.5 s |
+| Table from | Word, own | Word, tblsave | RTF, own    | RTF, tblsave |
+|------------|-----------|---------------|-------------|--------------|
+| gt         | 18.4 s    | 2.0 s         | 2.3 s       | 1.8 s        |
+| flextable  | 5.9 s     | 9.5 s         | 0.8 s       | 9.5 s        |
+| huxtable   | 10.5 s    | 1.6 s         | under 0.1 s | 1.5 s        |
 
 The others also do things that `tblsave` does not. flextable and huxtable write PowerPoint files, huxtable writes Excel files, and flextable can number its captions with a Word field. The RTF files of `tblsave` are 1.4 to 2.2 times as large. We did not score PDF files or decimal alignment. To run the comparison yourself, use `tools/scorecard.R` in the source.
 

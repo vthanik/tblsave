@@ -130,21 +130,13 @@ from a PDF before you use it. You also need the pdftools package.
 ## Get a data frame from a finished table
 
 You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its
-contents as a plain data frame. One script does that, and it works
-without tblsave. Copy it into your project:
+contents as a plain data frame.
+[`table_to_df()`](https://vthanik.github.io/tblsave/reference/table_to_df.md)
+does that:
 
 ``` r
 
-usethis::use_standalone("vthanik/tblsave", "table-to-df")
-```
-
-You can also download
-[`standalone-table-to-df.R`](https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R)
-and run [`source()`](https://rdrr.io/r/base/source.html) on it. Then:
-
-``` r
-
-df <- table_to_df(my_table)
+df <- tblsave::table_to_df(my_table)
 attr(df, "columns")    # header labels, N and spanners
 attr(df, "titles")     # titles and subtitles
 attr(df, "footnotes")  # notes, and the cells that carry their marks
@@ -155,6 +147,18 @@ Each printed row is one row of `df`, with the group and the parent label
 beside it. A list or a `gt_group` gives a list of data frames. rtables
 objects hold no colours, so for those you get the alignment and the
 indent only.
+
+The function also works without tblsave, as one file that you copy into
+your project:
+
+``` r
+
+usethis::use_standalone("vthanik/tblsave", "table-to-df")
+```
+
+Or download
+[`standalone-table-to-df.R`](https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R)
+and run [`source()`](https://rdrr.io/r/base/source.html) on it.
 
 ## What you are told
 

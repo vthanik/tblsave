@@ -6,11 +6,14 @@
   reads the tables of an RTF, DOCX or PDF file back into data frames,
   whichever program made the file. Reading PDF files is experimental.
 
-- `table_to_df()`, a script you can copy into any project, turns a gt,
-  gtsummary, tfrmt, rtables or rlistings table into a data frame that
-  keeps the header, N, titles, notes and the look of each cell.
+- [`table_to_df()`](https://vthanik.github.io/tblsave/reference/table_to_df.md)
+  turns a gt, gtsummary, tfrmt, rtables or rlistings table into a data
+  frame that keeps the header, N, titles, notes and the look of each
+  cell. It is also a script you can copy into any project, without the
+  package ([\#14](https://github.com/vthanik/tblsave/issues/14)).
 
-- `table_to_df()` keeps a space that stands between two tags, as in
+- [`table_to_df()`](https://vthanik.github.io/tblsave/reference/table_to_df.md)
+  keeps a space that stands between two tags, as in
   `n<sup>2</sup> <b>y</b>`, which used to print as `n^2y`
   ([\#8](https://github.com/vthanik/tblsave/issues/8)).
 

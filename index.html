@@ -191,17 +191,18 @@
 <div class="section level2">
 <h2 id="get-a-data-frame-from-a-finished-table">Get a data frame from a finished table<a class="anchor" aria-label="anchor" href="#get-a-data-frame-from-a-finished-table"></a>
 </h2>
-<p>You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its contents as a plain data frame. One script does that, and it works without tblsave. Copy it into your project:</p>
+<p>You have a gt, gtsummary, tfrmt, rtables or rlistings table and want its contents as a plain data frame. <code><a href="reference/table_to_df.html">table_to_df()</a></code> does that:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"vthanik/tblsave"</span>, <span class="st">"table-to-df"</span><span class="op">)</span></span></code></pre></div>
-<p>You can also download <a href="https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R" class="external-link"><code>standalone-table-to-df.R</code></a> and run <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code> on it. Then:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">table_to_df</span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">tblsave</span><span class="fu">::</span><span class="fu"><a href="reference/table_to_df.html">table_to_df</a></span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"columns"</span><span class="op">)</span>    <span class="co"># header labels, N and spanners</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"titles"</span><span class="op">)</span>     <span class="co"># titles and subtitles</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"footnotes"</span><span class="op">)</span>  <span class="co"># notes, and the cells that carry their marks</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">df</span>, <span class="st">"cells"</span><span class="op">)</span>      <span class="co"># every printed cell with its colours, font and borders</span></span></code></pre></div>
 <p>Each printed row is one row of <code>df</code>, with the group and the parent label beside it. A list or a <code>gt_group</code> gives a list of data frames. rtables objects hold no colours, so for those you get the alignment and the indent only.</p>
+<p>The function also works without tblsave, as one file that you copy into your project:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"vthanik/tblsave"</span>, <span class="st">"table-to-df"</span><span class="op">)</span></span></code></pre></div>
+<p>Or download <a href="https://github.com/vthanik/tblsave/blob/main/R/standalone-table-to-df.R" class="external-link"><code>standalone-table-to-df.R</code></a> and run <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code> on it.</p>
 </div>
 <div class="section level2">
 <h2 id="what-you-are-told">What you are told<a class="anchor" aria-label="anchor" href="#what-you-are-told"></a>
@@ -215,6 +216,13 @@
 </h2>
 <p>We made one small table for each feature (bold, a cell colour, a border, a merged cell, a note and so on), 21 in all, and saved it twice: with the package’s own function (“own” in the tables below) and with <code><a href="reference/tblsave.html">tblsave()</a></code>. A script then looked for the feature inside the file. Features that a package does not have are left out, which is why the totals differ.</p>
 <table class="table">
+<colgroup>
+<col width="26%">
+<col width="16%">
+<col width="22%">
+<col width="14%">
+<col width="20%">
+</colgroup>
 <thead><tr>
 <th>Table from</th>
 <th>Word, own</th>
